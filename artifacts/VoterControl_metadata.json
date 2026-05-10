@@ -83,7 +83,7 @@
 						"type": "address"
 					}
 				],
-				"name": "createVoter",
+				"name": "addVoter",
 				"outputs": [],
 				"stateMutability": "nonpayable",
 				"type": "function"
@@ -232,7 +232,7 @@
 	},
 	"settings": {
 		"compilationTarget": {
-			"src.sol": "VoterControl"
+			"VoterControl.sol": "VoterControl"
 		},
 		"evmVersion": "prague",
 		"libraries": {},
@@ -246,12 +246,12 @@
 		"remappings": []
 	},
 	"sources": {
-		"src.sol": {
-			"keccak256": "0x1b0ef3af31a4f265e5d82be4e5d5e319f33f2812538a8b7809ef7e789d17a964",
+		"VoterControl.sol": {
+			"keccak256": "0x0bcda1eae85bb629c77449b5a0ae147d5706b008604649007aa2c103c3df0569",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://3daf1ec0b7a722296eda4e56a174c4339eabbcb8a4a01d1dcdd1059e750735bc",
-				"dweb:/ipfs/QmVv9nda7uYDkDLuaudt1kwkyPBoW9aaBmFuXymegPLgeA"
+				"bzz-raw://da77c53c6425e4b7c7625706447b0c138686e53bd9bfcac120907974bc0145de",
+				"dweb:/ipfs/QmU9r362RgnLzdB3y4yTgGRGng8ZEW6EqJTXmgJEdcH2sW"
 			]
 		}
 	},

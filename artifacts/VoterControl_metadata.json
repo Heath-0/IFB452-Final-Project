@@ -44,6 +44,25 @@
 						"internalType": "address",
 						"name": "voter",
 						"type": "address"
+					},
+					{
+						"indexed": false,
+						"internalType": "uint256",
+						"name": "ballotId",
+						"type": "uint256"
+					}
+				],
+				"name": "VoteCast",
+				"type": "event"
+			},
+			{
+				"anonymous": false,
+				"inputs": [
+					{
+						"indexed": false,
+						"internalType": "address",
+						"name": "voter",
+						"type": "address"
 					}
 				],
 				"name": "VoterRegistered",
@@ -94,6 +113,25 @@
 						"internalType": "address",
 						"name": "_voter",
 						"type": "address"
+					}
+				],
+				"name": "getVoterStatus",
+				"outputs": [
+					{
+						"internalType": "enum VoterControl.VoterStatus",
+						"name": "",
+						"type": "uint8"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "address",
+						"name": "_voter",
+						"type": "address"
 					},
 					{
 						"internalType": "uint256",
@@ -102,8 +140,14 @@
 					}
 				],
 				"name": "hasVoted",
-				"outputs": [],
-				"stateMutability": "nonpayable",
+				"outputs": [
+					{
+						"internalType": "bool",
+						"name": "",
+						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
 				"type": "function"
 			},
 			{
@@ -133,6 +177,25 @@
 			{
 				"inputs": [
 					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "issuerAddresses",
+				"outputs": [
+					{
+						"internalType": "address",
+						"name": "",
+						"type": "address"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
 						"internalType": "address",
 						"name": "",
 						"type": "address"
@@ -147,6 +210,19 @@
 					}
 				],
 				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_ballotId",
+						"type": "uint256"
+					}
+				],
+				"name": "recordVote",
+				"outputs": [],
+				"stateMutability": "nonpayable",
 				"type": "function"
 			},
 			{
@@ -179,6 +255,45 @@
 				"inputs": [
 					{
 						"internalType": "address",
+						"name": "_voter",
+						"type": "address"
+					}
+				],
+				"name": "unblacklistVoter",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "viewEligibleVoters",
+				"outputs": [
+					{
+						"internalType": "address[]",
+						"name": "",
+						"type": "address[]"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "viewIssuers",
+				"outputs": [
+					{
+						"internalType": "address[]",
+						"name": "",
+						"type": "address[]"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "address",
 						"name": "",
 						"type": "address"
 					},
@@ -194,6 +309,25 @@
 						"internalType": "bool",
 						"name": "",
 						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "voterAddresses",
+				"outputs": [
+					{
+						"internalType": "address",
+						"name": "",
+						"type": "address"
 					}
 				],
 				"stateMutability": "view",
@@ -247,11 +381,11 @@
 	},
 	"sources": {
 		"VoterControl.sol": {
-			"keccak256": "0x0bcda1eae85bb629c77449b5a0ae147d5706b008604649007aa2c103c3df0569",
+			"keccak256": "0xc6a5f4ce9f08c808da44cd916b0cd932002d40838852fe0f278ddeda9a6c143a",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://da77c53c6425e4b7c7625706447b0c138686e53bd9bfcac120907974bc0145de",
-				"dweb:/ipfs/QmU9r362RgnLzdB3y4yTgGRGng8ZEW6EqJTXmgJEdcH2sW"
+				"bzz-raw://b0e0d87afaa0c54934f0f6ea78e400549cf4a856df0e2fde3e1cf36d4bf25559",
+				"dweb:/ipfs/Qmdx3MpKnWdQcomoVvRwUtz3Wf3Kw9H3cHEugDTixTt6to"
 			]
 		}
 	},

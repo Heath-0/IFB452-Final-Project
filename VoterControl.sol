@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 contract VoterControl {
 
     // Maps address to issuer status
+    // Test comment
     mapping(address => bool) public issuers;
 
     // Maps address to their voter status/eligibility 

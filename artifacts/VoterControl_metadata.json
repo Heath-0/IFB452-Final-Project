@@ -366,7 +366,7 @@
 	},
 	"settings": {
 		"compilationTarget": {
-			"VoterControl.sol": "VoterControl"
+			"VoteChain/VoterControl.sol": "VoterControl"
 		},
 		"evmVersion": "prague",
 		"libraries": {},
@@ -380,12 +380,12 @@
 		"remappings": []
 	},
 	"sources": {
-		"VoterControl.sol": {
-			"keccak256": "0xc6a5f4ce9f08c808da44cd916b0cd932002d40838852fe0f278ddeda9a6c143a",
+		"VoteChain/VoterControl.sol": {
+			"keccak256": "0x7663d557a2ed4868899b69f376847f4bb6bd078b11a474df2d4fdc4b12e14686",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://b0e0d87afaa0c54934f0f6ea78e400549cf4a856df0e2fde3e1cf36d4bf25559",
-				"dweb:/ipfs/Qmdx3MpKnWdQcomoVvRwUtz3Wf3Kw9H3cHEugDTixTt6to"
+				"bzz-raw://a88e96c41e0b5b6a53b3e7f68be0c7f2e2b0d224545ea0b920cfe9ef52cfd656",
+				"dweb:/ipfs/Qme46EJcSQybC1XSg2VpQdEfJ6iYfjyxuvSphVwQmLaX6P"
 			]
 		}
 	},

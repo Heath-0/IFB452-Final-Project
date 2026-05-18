@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "hardhat": "^3.4.5"
+  },
+  "dependencies": {
+    "react-router-dom": "^7.15.0"
+  }
+}

@@ -1,0 +1,45 @@
+{
+	"compiler": {
+		"version": "0.8.30+commit.73712a01"
+	},
+	"language": "Solidity",
+	"output": {
+		"abi": [],
+		"devdoc": {
+			"kind": "dev",
+			"methods": {},
+			"version": 1
+		},
+		"userdoc": {
+			"kind": "user",
+			"methods": {},
+			"version": 1
+		}
+	},
+	"settings": {
+		"compilationTarget": {
+			"BallotControl.sol": "BallotControl"
+		},
+		"evmVersion": "prague",
+		"libraries": {},
+		"metadata": {
+			"bytecodeHash": "ipfs"
+		},
+		"optimizer": {
+			"enabled": false,
+			"runs": 200
+		},
+		"remappings": []
+	},
+	"sources": {
+		"BallotControl.sol": {
+			"keccak256": "0xec7b8e638a4b8e44bf4af1ff128bf3478a67f74fa4661095eba2dc177ed6a84e",
+			"license": "MIT",
+			"urls": [
+				"bzz-raw://5ba5d30ef6ae9f10b0ea1d56cf529c8bf9eee94cb1dc9911ce61c34a8479c202",
+				"dweb:/ipfs/QmQ3ByxUC66arU4Kv3a4K7zBUCS6vg8CgJM5Yazqo7dWMt"
+			]
+		}
+	},
+	"version": 1
+}

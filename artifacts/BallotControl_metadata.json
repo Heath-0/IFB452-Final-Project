@@ -4,7 +4,159 @@
 	},
 	"language": "Solidity",
 	"output": {
-		"abi": [],
+		"abi": [
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_ballotID",
+						"type": "uint256"
+					}
+				],
+				"name": "ballotStatus",
+				"outputs": [
+					{
+						"internalType": "bool",
+						"name": "",
+						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "ballots",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "id",
+						"type": "uint256"
+					},
+					{
+						"internalType": "string",
+						"name": "name",
+						"type": "string"
+					},
+					{
+						"internalType": "uint256",
+						"name": "openTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "closeTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "bool",
+						"name": "active",
+						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "string",
+						"name": "_name",
+						"type": "string"
+					},
+					{
+						"internalType": "string[]",
+						"name": "_options",
+						"type": "string[]"
+					},
+					{
+						"internalType": "uint256",
+						"name": "_openTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "_closeTime",
+						"type": "uint256"
+					}
+				],
+				"name": "createBallot",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "getBallotIds",
+				"outputs": [
+					{
+						"internalType": "uint256[]",
+						"name": "",
+						"type": "uint256[]"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_ballotID",
+						"type": "uint256"
+					}
+				],
+				"name": "getBallotInfo",
+				"outputs": [
+					{
+						"internalType": "string",
+						"name": "name",
+						"type": "string"
+					},
+					{
+						"internalType": "string[]",
+						"name": "options",
+						"type": "string[]"
+					},
+					{
+						"internalType": "uint256",
+						"name": "openTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "closeTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "bool",
+						"name": "active",
+						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "voterControl",
+				"outputs": [
+					{
+						"internalType": "contract VoterControl",
+						"name": "",
+						"type": "address"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			}
+		],
 		"devdoc": {
 			"kind": "dev",
 			"methods": {},
@@ -33,11 +185,19 @@
 	},
 	"sources": {
 		"BallotControl.sol": {
-			"keccak256": "0xec7b8e638a4b8e44bf4af1ff128bf3478a67f74fa4661095eba2dc177ed6a84e",
+			"keccak256": "0x6796930a566aed5e9cbbb640948ad8dedb0942a5446e51aa233d9ac5c72adb16",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://5ba5d30ef6ae9f10b0ea1d56cf529c8bf9eee94cb1dc9911ce61c34a8479c202",
-				"dweb:/ipfs/QmQ3ByxUC66arU4Kv3a4K7zBUCS6vg8CgJM5Yazqo7dWMt"
+				"bzz-raw://37cd8fb68ad0ddf394b3abe9ab460c73585607096e412d4fee0b7156c4e76f48",
+				"dweb:/ipfs/QmayJJB3Z5nWoEcHKS7jN2LQ8VkZnpqCJV4JvHnBaeMnde"
+			]
+		},
+		"VoterControl.sol": {
+			"keccak256": "0x7663d557a2ed4868899b69f376847f4bb6bd078b11a474df2d4fdc4b12e14686",
+			"license": "MIT",
+			"urls": [
+				"bzz-raw://a88e96c41e0b5b6a53b3e7f68be0c7f2e2b0d224545ea0b920cfe9ef52cfd656",
+				"dweb:/ipfs/Qme46EJcSQybC1XSg2VpQdEfJ6iYfjyxuvSphVwQmLaX6P"
 			]
 		}
 	},

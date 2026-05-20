@@ -44,25 +44,6 @@
 						"internalType": "address",
 						"name": "voter",
 						"type": "address"
-					},
-					{
-						"indexed": false,
-						"internalType": "uint256",
-						"name": "ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "VoteCast",
-				"type": "event"
-			},
-			{
-				"anonymous": false,
-				"inputs": [
-					{
-						"indexed": false,
-						"internalType": "address",
-						"name": "voter",
-						"type": "address"
 					}
 				],
 				"name": "VoterRegistered",
@@ -132,35 +113,6 @@
 						"internalType": "address",
 						"name": "_voter",
 						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "hasVoted",
-				"outputs": [
-					{
-						"internalType": "bool",
-						"name": "",
-						"type": "bool"
-					}
-				],
-				"stateMutability": "view",
-				"type": "function"
-			},
-			{
-				"inputs": [
-					{
-						"internalType": "address",
-						"name": "_voter",
-						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
 					}
 				],
 				"name": "isEligible",
@@ -210,19 +162,6 @@
 					}
 				],
 				"stateMutability": "view",
-				"type": "function"
-			},
-			{
-				"inputs": [
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "recordVote",
-				"outputs": [],
-				"stateMutability": "nonpayable",
 				"type": "function"
 			},
 			{
@@ -366,7 +305,7 @@
 	},
 	"settings": {
 		"compilationTarget": {
-			"VoteChain/VoterControl.sol": "VoterControl"
+			"VoterControl.sol": "VoterControl"
 		},
 		"evmVersion": "prague",
 		"libraries": {},
@@ -380,12 +319,12 @@
 		"remappings": []
 	},
 	"sources": {
-		"VoteChain/VoterControl.sol": {
-			"keccak256": "0x7663d557a2ed4868899b69f376847f4bb6bd078b11a474df2d4fdc4b12e14686",
+		"VoterControl.sol": {
+			"keccak256": "0xec12444098f6055f51b8a4b3d505ce60464387aa6a0e8fb9ea2a008bcc4ce9a7",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://a88e96c41e0b5b6a53b3e7f68be0c7f2e2b0d224545ea0b920cfe9ef52cfd656",
-				"dweb:/ipfs/Qme46EJcSQybC1XSg2VpQdEfJ6iYfjyxuvSphVwQmLaX6P"
+				"bzz-raw://51fe1eb4767473d953d93ba65b548140cd1b908d1e14b7bd55c833d003363cd8",
+				"dweb:/ipfs/QmbnMnYkeYxMLwyJ1QLF2h1btYB4jXXgPcdMMmGKAuJDk7"
 			]
 		}
 	},

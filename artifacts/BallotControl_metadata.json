@@ -6,6 +6,19 @@
 	"output": {
 		"abi": [
 			{
+				"inputs": [],
+				"name": "ballotCount",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
 				"inputs": [
 					{
 						"internalType": "uint256",
@@ -66,6 +79,24 @@
 			{
 				"inputs": [
 					{
+						"internalType": "uint256",
+						"name": "_ballotID",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "_optionIndex",
+						"type": "uint256"
+					}
+				],
+				"name": "castVote",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
 						"internalType": "string",
 						"name": "_name",
 						"type": "string"
@@ -87,6 +118,19 @@
 					}
 				],
 				"name": "createBallot",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_ballotID",
+						"type": "uint256"
+					}
+				],
+				"name": "deactivateBallot",
 				"outputs": [],
 				"stateMutability": "nonpayable",
 				"type": "function"
@@ -144,6 +188,102 @@
 				"type": "function"
 			},
 			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_ballotID",
+						"type": "uint256"
+					}
+				],
+				"name": "getCount",
+				"outputs": [
+					{
+						"internalType": "string[]",
+						"name": "",
+						"type": "string[]"
+					},
+					{
+						"internalType": "uint256[]",
+						"name": "",
+						"type": "uint256[]"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					},
+					{
+						"internalType": "address",
+						"name": "",
+						"type": "address"
+					}
+				],
+				"name": "hasVotedOnBallot",
+				"outputs": [
+					{
+						"internalType": "bool",
+						"name": "",
+						"type": "bool"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "voteCounts",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					},
+					{
+						"internalType": "address",
+						"name": "",
+						"type": "address"
+					}
+				],
+				"name": "voterChoice",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
 				"inputs": [],
 				"name": "voterControl",
 				"outputs": [
@@ -185,19 +325,19 @@
 	},
 	"sources": {
 		"BallotControl.sol": {
-			"keccak256": "0x6796930a566aed5e9cbbb640948ad8dedb0942a5446e51aa233d9ac5c72adb16",
+			"keccak256": "0x0b906887319de3bdd6415a02045b1c4febb748954bf7593aced9173583dd43ed",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://37cd8fb68ad0ddf394b3abe9ab460c73585607096e412d4fee0b7156c4e76f48",
-				"dweb:/ipfs/QmayJJB3Z5nWoEcHKS7jN2LQ8VkZnpqCJV4JvHnBaeMnde"
+				"bzz-raw://a65b95e1aeb75428061a6aac6685014d6d7187ef27c93f5291880228e56a2771",
+				"dweb:/ipfs/Qmem4oG4TpHBsd67wu11R3us4A1hVYyNaXU8hk2SDCtiYM"
 			]
 		},
 		"VoterControl.sol": {
-			"keccak256": "0x7663d557a2ed4868899b69f376847f4bb6bd078b11a474df2d4fdc4b12e14686",
+			"keccak256": "0x838dde205732e6456019d90fb16a96e0ede572775381b1ba8ec4dbd70c71f95a",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://a88e96c41e0b5b6a53b3e7f68be0c7f2e2b0d224545ea0b920cfe9ef52cfd656",
-				"dweb:/ipfs/Qme46EJcSQybC1XSg2VpQdEfJ6iYfjyxuvSphVwQmLaX6P"
+				"bzz-raw://d0db40353b5e8656438b7dcbfb50b3f491d180b8989d43f2af4f5a7dd1a65622",
+				"dweb:/ipfs/QmQpmJg8UQMQrD1RpAKsWq14nwTabjc6qXjWdqPMv143tu"
 			]
 		}
 	},

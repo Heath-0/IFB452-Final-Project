@@ -14,7 +14,7 @@
 				"anonymous": false,
 				"inputs": [
 					{
-						"indexed": false,
+						"indexed": true,
 						"internalType": "address",
 						"name": "issuer",
 						"type": "address"
@@ -27,7 +27,7 @@
 				"anonymous": false,
 				"inputs": [
 					{
-						"indexed": false,
+						"indexed": true,
 						"internalType": "address",
 						"name": "issuer",
 						"type": "address"
@@ -40,7 +40,7 @@
 				"anonymous": false,
 				"inputs": [
 					{
-						"indexed": false,
+						"indexed": true,
 						"internalType": "address",
 						"name": "voter",
 						"type": "address"
@@ -53,7 +53,7 @@
 				"anonymous": false,
 				"inputs": [
 					{
-						"indexed": false,
+						"indexed": true,
 						"internalType": "address",
 						"name": "voter",
 						"type": "address"
@@ -232,30 +232,6 @@
 			{
 				"inputs": [
 					{
-						"internalType": "address",
-						"name": "",
-						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "",
-						"type": "uint256"
-					}
-				],
-				"name": "votedOnBallot",
-				"outputs": [
-					{
-						"internalType": "bool",
-						"name": "",
-						"type": "bool"
-					}
-				],
-				"stateMutability": "view",
-				"type": "function"
-			},
-			{
-				"inputs": [
-					{
 						"internalType": "uint256",
 						"name": "",
 						"type": "uint256"
@@ -320,11 +296,11 @@
 	},
 	"sources": {
 		"VoterControl.sol": {
-			"keccak256": "0xec12444098f6055f51b8a4b3d505ce60464387aa6a0e8fb9ea2a008bcc4ce9a7",
+			"keccak256": "0x37c57f58f324a7da5939ddfa4b58b23c1372ed52c578c483ab2bfbaa6440c0e1",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://51fe1eb4767473d953d93ba65b548140cd1b908d1e14b7bd55c833d003363cd8",
-				"dweb:/ipfs/QmbnMnYkeYxMLwyJ1QLF2h1btYB4jXXgPcdMMmGKAuJDk7"
+				"bzz-raw://39a57643b66696525a09a0ea6bd9cc9f44924976059af5e4468846344c9079de",
+				"dweb:/ipfs/QmUcgRm92NdGvLDAcb4E3Q1dCfQ4ffJmaZuaekygoZTpso"
 			]
 		}
 	},

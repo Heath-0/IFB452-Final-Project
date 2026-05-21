@@ -44,25 +44,6 @@
 						"internalType": "address",
 						"name": "voter",
 						"type": "address"
-					},
-					{
-						"indexed": false,
-						"internalType": "uint256",
-						"name": "ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "VoteCast",
-				"type": "event"
-			},
-			{
-				"anonymous": false,
-				"inputs": [
-					{
-						"indexed": false,
-						"internalType": "address",
-						"name": "voter",
-						"type": "address"
 					}
 				],
 				"name": "VoterRegistered",
@@ -132,35 +113,6 @@
 						"internalType": "address",
 						"name": "_voter",
 						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "hasVoted",
-				"outputs": [
-					{
-						"internalType": "bool",
-						"name": "",
-						"type": "bool"
-					}
-				],
-				"stateMutability": "view",
-				"type": "function"
-			},
-			{
-				"inputs": [
-					{
-						"internalType": "address",
-						"name": "_voter",
-						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
 					}
 				],
 				"name": "isEligible",
@@ -210,19 +162,6 @@
 					}
 				],
 				"stateMutability": "view",
-				"type": "function"
-			},
-			{
-				"inputs": [
-					{
-						"internalType": "uint256",
-						"name": "_ballotId",
-						"type": "uint256"
-					}
-				],
-				"name": "recordVote",
-				"outputs": [],
-				"stateMutability": "nonpayable",
 				"type": "function"
 			},
 			{
@@ -381,11 +320,11 @@
 	},
 	"sources": {
 		"VoterControl.sol": {
-			"keccak256": "0xc6a5f4ce9f08c808da44cd916b0cd932002d40838852fe0f278ddeda9a6c143a",
+			"keccak256": "0xec12444098f6055f51b8a4b3d505ce60464387aa6a0e8fb9ea2a008bcc4ce9a7",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://b0e0d87afaa0c54934f0f6ea78e400549cf4a856df0e2fde3e1cf36d4bf25559",
-				"dweb:/ipfs/Qmdx3MpKnWdQcomoVvRwUtz3Wf3Kw9H3cHEugDTixTt6to"
+				"bzz-raw://51fe1eb4767473d953d93ba65b548140cd1b908d1e14b7bd55c833d003363cd8",
+				"dweb:/ipfs/QmbnMnYkeYxMLwyJ1QLF2h1btYB4jXXgPcdMMmGKAuJDk7"
 			]
 		}
 	},

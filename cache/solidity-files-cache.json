@@ -35,6 +35,46 @@
       "artifacts": [
         "VoterControl"
       ]
+<<<<<<< HEAD
+=======
+    },
+    "C:\\Users\\Patri\\Documents\\452test\\contracts\\BallotControl.sol": {
+      "lastModificationDate": 1779344942874,
+      "contentHash": "a244e5efe2d65f4af198c609050a27cd",
+      "sourceName": "contracts/BallotControl.sol",
+      "solcConfig": {
+        "version": "0.8.18",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./VoterControl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.18"
+      ],
+      "artifacts": [
+        "BallotControl"
+      ]
+>>>>>>> 1a69c5c (Update voting app)
     }
   }
 }

@@ -1,4 +1,5 @@
 {
   "AppleModule#Apple": "0x9066cE941AA1b5da81918fd9614104c12843D67C",
-  "VoterControlModule#VoterControl": "0x290871031a5863ec835720a66F99c36C20D2d58b"
+  "VoterControlModule#VoterControl": "0x290871031a5863ec835720a66F99c36C20D2d58b",
+  "VoterControlModule#BallotControl": "0x2CfAc399883d64263C71c577465ED0199A3fB33E"
 }

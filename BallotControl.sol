@@ -5,33 +5,35 @@ import "./VoterControl.sol";
 
 contract BallotControl {
 
-    // Need to add events to the contract
-
     // To call functions from votercontrol contract
     VoterControl public voterControl;
+
+    constructor(address _voterControl) {
+        voterControl = VoterControl(_voterControl);
+    }
 
     // Characteristics of a ballot
     // Times are represented in Unix time, easier to compare values
     struct Ballot {
-        uint256 id;
+        uint64 ID;
         string name;
         string[] options;
-        uint256 openTime;
-        uint256 closeTime;
+        uint64 openTime;
+        uint64 closeTime;
         bool active;
     }
 
-    mapping(uint256 => Ballot) public ballots;
+    mapping(uint64 => Ballot) public ballots;
 
     // Used to assign a ballot an ID
-    uint256 public ballotCount;
+    uint64 public ballotCount;
     // List of ballot ids
-    uint256[] ballotIDs;
+    uint64[] ballotIDs;
 
-    // Maps to store vote counts
-    mapping(uint256 => mapping(uint256 => uint256)) public voteCounts;   
-    mapping(uint256 => mapping(address => bool)) public hasVotedOnBallot; 
-    mapping(uint256 => mapping(address => uint256)) public voterChoice;  
+    // Maps to store vote counts and if the voter has voted on ballot
+    mapping(uint64 => mapping(uint256 => uint256)) public voteCounts;
+    mapping(uint64 => mapping(address => bool)) public hasVotedOnBallot;
+    mapping(uint64 => mapping(address => uint256)) public voterChoice;  
 
     modifier onlyIssuer() {
         require(voterControl.issuers(msg.sender), "Only an issuer can call this function");
@@ -44,96 +46,102 @@ contract BallotControl {
         _;
     }
 
+    // Checks ballotID is valid
+    modifier realBallot(uint64 _ballotID) {
+        require(_ballotID < ballotCount, "This ballot ID does not exist");
+        _;
+    }
+
+    event BallotCreated(uint64 indexed ballotID, string name);
+    event BallotDeactivated(uint64 indexed ballotID);
+    event VoteCast(uint64 indexed ballotID, address indexed voter, uint64 optionIndex);
+
     function createBallot(
         string memory _name,
         string[] memory _options,
-        uint256 _openTime,
-        uint256 _closeTime
+        uint64 _openTime,
+        uint64 _closeTime
     ) public onlyIssuer {
         require(_options.length >= 2, "A ballot must have at least two options");
         require(_closeTime > _openTime, "Close time must be after open time");
         require(_openTime >= block.timestamp, "Open time must be in the future");
 
         // Each time a ballot is created ballotCount is used to give it a unique ID
-        uint256 ballotId = ballotCount++;
+        uint64 ballotID = ballotCount++;
 
         // Storage is used to store info on chain
-        Ballot storage b = ballots[ballotId];
-        b.id = ballotId;
+        Ballot storage b = ballots[ballotID];
+        b.ID = ballotID;
         b.name = _name;
         b.options = _options;
         b.openTime = _openTime;
         b.closeTime = _closeTime;
         b.active = true;
-        ballotIDs.push(ballotId);
+        ballotIDs.push(ballotID);
+
+        emit BallotCreated(ballotID, _name);
     }
 
-    function ballotStatus(uint256 _ballotID) public view returns (bool) {
-        bool ballotActive;
-        require(_ballotID < ballotCount, "This ballot ID does not exist");
+    // Ballot init at false only marked as active if meets the requirements in the conditional
+    function ballotStatus(uint64 _ballotID) public view realBallot(_ballotID) returns (bool) {
+        
+        bool ballotActive = false;
+        
         Ballot storage b = ballots[_ballotID];
         if (b.active && block.timestamp >= b.openTime && block.timestamp <= b.closeTime) {
             ballotActive = true;
         }
+
        return ballotActive;
     }
 
     // Issuer can call to manually deactivate
-    function deactivateBallot(uint256 _ballotID) public onlyIssuer {
-        require(_ballotID < ballotCount, "This ballot ID does not exist");
+    function deactivateBallot(uint64 _ballotID) public onlyIssuer realBallot(_ballotID) {
         require(ballots[_ballotID].active == true, "Ballot is already inactive");
 
         // Set ballot active var to false
         ballots[_ballotID].active = false;
+
+        emit BallotDeactivated(_ballotID);
     }
 
-    function getBallotInfo(uint256 _ballotID) public view 
-        returns (
-            string memory name, 
-            string[] memory options, 
-            uint256 openTime,
-            uint256 closeTime, 
-            bool active
-            )
-        {
-            require(_ballotID < ballotCount, "Ballot does not exist");
+    // Returns ballot info
+    function getBallotInfo(uint64 _ballotID) public view realBallot(_ballotID) returns (string memory name, string[] memory options, uint256 openTime, uint256 closeTime, bool active) {
             Ballot storage b = ballots[_ballotID];
             return (b.name, b.options, b.openTime, b.closeTime, b.active);
         }
 
-
     // Returns all ballot IDs issued
-    function getBallotIds() public view returns (uint256[] memory) {
+    function getBallotIds() public view returns (uint64[] memory) {
         return ballotIDs;
     }
 
-    function castVote(uint256 _ballotID, uint256 _optionIndex) public notIssuer {
-        require(_ballotID < ballotCount, "This ballot ID does not exist");
+    function castVote(uint64 _ballotID, uint64 _optionIndex) public notIssuer realBallot(_ballotID) {
         require(_optionIndex < ballots[_ballotID].options.length, "Invalid option chosen");
         require(voterControl.isEligible(msg.sender), "Voter is not eligible to vote or has already voted");
         require(!hasVotedOnBallot[_ballotID][msg.sender], "Voter has already voted on this ballot");
-        require(ballotStatus(_ballotID), "Ballot is not avaliable");
+        require(ballotStatus(_ballotID), "Ballot is not available");
         
         // Increment voters option by one
         voteCounts[_ballotID][_optionIndex]++;
         voterChoice[_ballotID][msg.sender] = _optionIndex;
         hasVotedOnBallot[_ballotID][msg.sender] = true;
+
+        emit VoteCast(_ballotID, msg.sender, _optionIndex);
     }
 
-    function getCount(uint256 _ballotID) public view returns (string[] memory, uint256[] memory) {
-        require(_ballotID < ballotCount, "Ballot does not exist");
+    function getCount(uint64 _ballotID) public view realBallot(_ballotID) returns (string[] memory, uint256[] memory) {
 
         uint256 noOfOptions = ballots[_ballotID].options.length;
 
         string[] memory namesOfOptions = new string[](noOfOptions);
         uint256[] memory countOfOptions = new uint256[](noOfOptions);
 
+        for (uint256 i = 0; i < noOfOptions; i++) {
+            namesOfOptions[i] = ballots[_ballotID].options[i];
+            countOfOptions[i] = voteCounts[_ballotID][i];
+        }
 
-        // Need to make a loop to iterate through
-
-        // will return 2 arrays
-        // eg [option 1, option 2, option 3] [102, 465, 548] so they are linked together
-        // Might bother sorting them? if time permits
-
+        return (namesOfOptions, countOfOptions);
     }
 }

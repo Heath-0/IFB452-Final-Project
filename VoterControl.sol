@@ -16,11 +16,11 @@ contract VoterControl {
 
     enum VoterStatus { Unregistered, Eligible, Blacklisted }
 
-    event IssuerAdded(address issuer);
-    event IssuerRemoved(address issuer);
+    event IssuerAdded(address indexed issuer);
+    event IssuerRemoved(address indexed issuer);
 
-    event VoterRegistered(address voter);
-    event VoterRevoked(address voter);
+    event VoterRegistered(address indexed voter);
+    event VoterRevoked(address indexed voter);
 
 
     // Modifier for functions only an issuer address can call

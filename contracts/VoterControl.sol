@@ -1,17 +1,13 @@
-// SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.18;
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
 
 contract VoterControl {
 
     // Maps address to issuer status
-    // Test comment
     mapping(address => bool) public issuers;
 
     // Maps address to their voter status/eligibility 
     mapping(address => VoterStatus) public voterStatus;
-    
-    // Tracks which ballots each voter has voted on
-    mapping(address => mapping(uint256 => bool)) public votedOnBallot;
 
     // Used to reveal a list of issuer addresses and list of voter addresses
     address[] public issuerAddresses;
@@ -20,24 +16,16 @@ contract VoterControl {
 
     enum VoterStatus { Unregistered, Eligible, Blacklisted }
 
-    event IssuerAdded(address issuer);
-    event IssuerRemoved(address issuer);
+    event IssuerAdded(address indexed issuer);
+    event IssuerRemoved(address indexed issuer);
 
-    event VoterRegistered(address voter);
-    event VoterRevoked(address voter);
-    event VoteCast(address voter, uint256 ballotId);
+    event VoterRegistered(address indexed voter);
+    event VoterRevoked(address indexed voter);
 
 
     // Modifier for functions only an issuer address can call
     modifier onlyIssuer() {
         require(issuers[msg.sender], "Only an issuer can call this function");
-        _;
-    }
-    
-    // Modifier to check if voter is eligible / has voted on a ballot
-    modifier onlyEligibleVoter(address _voter, uint256 _ballotId) {
-        require(voterStatus[_voter] == VoterStatus.Eligible, "Address is not an eligible voter");
-        require(!votedOnBallot[_voter][_ballotId], "Voter has already voted on this ballot");
         _;
     }
 
@@ -123,22 +111,8 @@ contract VoterControl {
         emit VoterRegistered(_voter);
     }
 
-    // Checks if voter address is eligible to vote on a specific ballot, currently references nothing, ballotID is just a placeholder
-    function isEligible(address _voter, uint256 _ballotId) public view onlyEligibleVoter(_voter, _ballotId) returns (bool) {
-        return true;
+    // Checks if voter address is eligible to vote, returns a bool
+    function isEligible(address _voter) public view returns (bool) {
+        return voterStatus[_voter] == VoterStatus.Eligible;
     }
-
-
-    function recordVote(uint256 _ballotId) public onlyEligibleVoter(msg.sender, _ballotId) {
-        votedOnBallot[msg.sender][_ballotId] = true;
-        emit VoteCast(msg.sender, _ballotId);
-    }
-
-    // Marks an address as has voted
-    function hasVoted(address _voter, uint256 _ballotId) public view returns (bool) {
-        return votedOnBallot[_voter][_ballotId];
-    }
-
-    // TODO: Add functionality to see what ballots an address has voted on
-
 }

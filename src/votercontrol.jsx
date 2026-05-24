@@ -1,87 +1,165 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-const contractAddress = "YOUR_CONTRACT_ADDRESS_HERE";
+const contractAddress = "0xF31d5A6F662486386844290B697353c50F32E3fA";
 
-// paste ABI here
+// Functions in VoterControl.sol
 const abi = [
   "function viewIssuers() view returns (address[])",
   "function viewEligibleVoters() view returns (address[])",
-  "function getVoterStatus(address) view returns (uint8)",
-  "function addVoter(address)",
-  "function revokeVoter(address)",
-  "function unblacklistVoter(address)",
-  "function recordVote(uint256)",
-  "function hasVoted(address,uint256) view returns (bool)"
+  "function getVoterStatus(address _voter) view returns (uint8)",
+  "function isEligible(address _voter) view returns (bool)",
+
+  "function issuers(address) view returns (bool)",
+  "function addIssuer(address _issuer)",
+  "function removeIssuer(address _issuer)",
+
+  "function addVoter(address _voter)",
+  "function revokeVoter(address _voter)",
+  "function unblacklistVoter(address _voter)",
+
+  "event IssuerAdded(address indexed issuer)",
+  "event IssuerRemoved(address indexed issuer)",
+  "event VoterRegistered(address indexed voter)",
+  "event VoterRevoked(address indexed voter)"
 ];
 
-export default function VoterApp() {
+export default function VoterApp({ signer }) {
   const [contract, setContract] = useState(null);
-  const [account, setAccount] = useState("");
   const [issuers, setIssuers] = useState([]);
   const [voters, setVoters] = useState([]);
   const [statusAddress, setStatusAddress] = useState("");
   const [status, setStatus] = useState("");
+  const [voterAddress, setVoterAddress] = useState("");
+  const [issuerAddress, setIssuerAddress] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  // connect wallet
-  async function connectWallet() {
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const accounts = await provider.send("eth_requestAccounts", []);
-    const signer = await provider.getSigner();
-
-    const c = new ethers.Contract(contractAddress, abi, signer);
-
-    setAccount(accounts[0]);
-    setContract(c);
-  }
-
-  // load lists
+  // loads issuer addresses and eligible voter addresses
   async function loadData() {
-    if (!contract) return;
-
-    const iss = await contract.viewIssuers();
-    const vot = await contract.viewEligibleVoters();
-
-    setIssuers(iss);
-    setVoters(vot);
+    if (!contract) {
+      return;
+    }
+    try {
+      const issuer = await contract.viewIssuers();
+      const voter = await contract.viewEligibleVoters();
+      setIssuers(issuer);
+      setVoters(voter);
+    } catch (err) {
+      setError("Could not load voter data");
+    }
   }
 
-  // check voter status
+  // Get voter status in contract, returns enum of "Unregistered", "Eligible", "Blacklisted"
   async function checkStatus() {
     if (!contract || !statusAddress) return;
-
-    const res = await contract.getVoterStatus(statusAddress);
-
-    const labels = ["Unregistered", "Eligible", "Blacklisted"];
-    setStatus(labels[res]);
+    try {
+      if (!ethers.isAddress(statusAddress)) {
+        return setError("Enter a valid address");
+      } 
+      const res = await contract.getVoterStatus(statusAddress);
+      const labels = ["Unregistered", "Eligible", "Blacklisted"];
+      setStatus(labels[res]);
+      setStatusAddress("");
+    } catch (err) {
+      setError(err.reason || err.message || "Status check failed");
+    }
   }
 
-  // actions
-  async function addVoter(addr) {
-    await contract.addVoter(addr);
+  // Adds voter to mapping 
+  // Need to change so issuers cant be added
+  async function addVoter() {
+    try {
+      setError(""); setSuccess("");
+      if (!ethers.isAddress(voterAddress)) return setError("Enter a valid address");
+      const tx = await contract.addVoter(voterAddress);
+      //Wait for tx confirmation
+      await tx.wait();
+      setSuccess("Voter added successfully");
+      setVoterAddress("");
+      loadData();
+    } catch (err) {
+      setError(err.reason || err.message || "Add voter failed");
+    }
   }
 
+  // Revokes address and blacklists it
   async function revokeVoter(addr) {
-    await contract.revokeVoter(addr);
+    try {
+      setError(""); setSuccess("");
+      const tx = await contract.revokeVoter(addr);
+      //Wait for tx confirmation
+      await tx.wait();
+      setSuccess("Voter revoked");
+      loadData();
+    } catch (err) {
+      setError(err.reason || err.message || "Revoke voter failed");
+    }
   }
 
-  async function recordVote(ballotId) {
-    await contract.recordVote(ballotId);
+  // Add issuer address, only callable by an existing issuer/s
+  async function addIssuer() {
+    try {
+      setError(""); setSuccess("");
+      if (!ethers.isAddress(issuerAddress)) return setError("Enter a valid address");
+      const tx = await contract.addIssuer(issuerAddress);
+      //Wait for tx confirmation
+      await tx.wait();
+      setSuccess("Issuer added successfully");
+      setIssuerAddress("");
+      loadData();
+    } catch (err) {
+      setError(err.reason || err.message || "Add issuer failed");
+    }
   }
 
+  async function removeIssuer() {
+    try {
+      setError(""); setSuccess("");
+      if (!ethers.isAddress(issuerAddress)) return setError("Enter a valid address");
+      const tx = await contract.removeIssuer(issuerAddress);
+      //Wait for tx confirmation
+      await tx.wait();
+      setSuccess("Issuer removed successfully");
+      setIssuerAddress("");
+      loadData();
+    } catch (err) {
+      setError(err.reason || err.message || "Remove issuer failed");
+    }
+  }
+
+  // Unblacklists a blacklisted address
+  async function unblacklistVoter() {
+    try {
+      setError(""); setSuccess("");
+      if (!ethers.isAddress(voterAddress)) return setError("Enter a valid address");
+      const tx = await contract.unblacklistVoter(voterAddress);
+      await tx.wait();
+      setSuccess("Voter unblacklisted");
+      setVoterAddress("");
+      loadData();
+    } catch (err) {
+      setError(err.reason || err.message || "Unblacklist failed");
+    }
+  }
+
+  
+  useEffect(() => {
+    if (!signer) return;
+    const c = new ethers.Contract(contractAddress, abi, signer);
+    setContract(c);
+  }, [signer]);
+
+  // Loads once contract is ready
   useEffect(() => {
     loadData();
   }, [contract]);
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>🗳️ VoterControl DApp</h2>
 
-      {!account ? (
-        <button onClick={connectWallet}>Connect Wallet</button>
-      ) : (
-        <p>Connected: {account}</p>
-      )}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {success && <p style={{ color: "green" }}>{success}</p>}
 
       <hr />
 
@@ -96,35 +174,66 @@ export default function VoterApp() {
       <h3>Voters</h3>
       <ul>
         {voters.map((v, idx) => (
-          <li key={idx}>{v}</li>
+          <li key={idx}>
+            {v} <button onClick={() => revokeVoter(v)}>Revoke</button>
+          </li>
         ))}
       </ul>
 
       <hr />
 
       <h3>Check Voter Status</h3>
-      <input
-        placeholder="0x address"
-        onChange={(e) => setStatusAddress(e.target.value)}
-      />
-      <button onClick={checkStatus}>Check</button>
-      <p>Status: {status}</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+        <label>
+          Wallet Address
+          <br />
+          <input
+            placeholder="0x address"
+            value={statusAddress}
+            style={{ width: "100%" }}
+            onChange={(e) => setStatusAddress(e.target.value)}
+          />
+        </label>
+        <button onClick={checkStatus}>Check Status</button>
+        {status && <p>Status: <strong>{status}</strong></p>}
+      </div>
 
       <hr />
 
-      <h3>Issuer Actions</h3>
+      <h3>Voter Actions</h3>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+        <label>
+          Voter Address
+          <br />
+          <input
+            placeholder="0x address"
+            value={voterAddress}
+            style={{ width: "100%" }}
+            onChange={(e) => setVoterAddress(e.target.value)}
+          />
+        </label>
+        <button onClick={addVoter}>Add Voter</button>
+        <button onClick={unblacklistVoter}>Unblacklist Voter</button>
+      </div>
 
-      <button onClick={() => addVoter(prompt("Voter address"))}>
-        Add Voter
-      </button>
+      <hr />
 
-      <button onClick={() => revokeVoter(prompt("Voter address"))}>
-        Revoke Voter
-      </button>
+      <h3>Issuer Management</h3>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+        <label>
+          Issuer Address
+          <br />
+          <input
+            placeholder="0x address"
+            value={issuerAddress}
+            style={{ width: "100%" }}
+            onChange={(e) => setIssuerAddress(e.target.value)}
+          />
+        </label>
+        <button onClick={addIssuer}>Add Issuer</button>
+        <button onClick={removeIssuer}>Remove Issuer</button>
+      </div>
 
-      <button onClick={() => recordVote(prompt("Ballot ID"))}>
-        Record Vote
-      </button>
     </div>
   );
 }

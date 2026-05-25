@@ -115,4 +115,8 @@ contract VoterControl {
     function isEligible(address _voter) public view returns (bool) {
         return voterStatus[_voter] == VoterStatus.Eligible;
     }
+
+    function getBlockTime() public {
+        // Dummy function to transact and force ganache to update the blocktime 
+    }
 }

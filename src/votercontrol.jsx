@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-const contractAddress = "0xF31d5A6F662486386844290B697353c50F32E3fA";
+const contractAddress = "0xA9e5e4d7ae4DBbF763CE035a6f570F551489B101";
 
 // Functions in VoterControl.sol
 const abi = [
@@ -18,13 +18,15 @@ const abi = [
   "function revokeVoter(address _voter)",
   "function unblacklistVoter(address _voter)",
 
+  "function getBlockTime()",
+
   "event IssuerAdded(address indexed issuer)",
   "event IssuerRemoved(address indexed issuer)",
   "event VoterRegistered(address indexed voter)",
   "event VoterRevoked(address indexed voter)"
 ];
 
-export default function VoterApp({ signer }) {
+export default function VoterApp({ signer, onIssuerStatusChange }) {
   const [contract, setContract] = useState(null);
   const [issuers, setIssuers] = useState([]);
   const [voters, setVoters] = useState([]);
@@ -32,6 +34,7 @@ export default function VoterApp({ signer }) {
   const [status, setStatus] = useState("");
   const [voterAddress, setVoterAddress] = useState("");
   const [issuerAddress, setIssuerAddress] = useState("");
+  const [isIssuer, setIsIssuer] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -46,7 +49,7 @@ export default function VoterApp({ signer }) {
       setIssuers(issuer);
       setVoters(voter);
     } catch (err) {
-      setError("Could not load voter data");
+      setError(parseError(err));
     }
   }
 
@@ -56,13 +59,13 @@ export default function VoterApp({ signer }) {
     try {
       if (!ethers.isAddress(statusAddress)) {
         return setError("Enter a valid address");
-      } 
+      }
       const res = await contract.getVoterStatus(statusAddress);
       const labels = ["Unregistered", "Eligible", "Blacklisted"];
       setStatus(labels[res]);
       setStatusAddress("");
     } catch (err) {
-      setError(err.reason || err.message || "Status check failed");
+      setError(parseError(err));
     }
   }
 
@@ -79,7 +82,7 @@ export default function VoterApp({ signer }) {
       setVoterAddress("");
       loadData();
     } catch (err) {
-      setError(err.reason || err.message || "Add voter failed");
+      setError(parseError(err));
     }
   }
 
@@ -93,7 +96,7 @@ export default function VoterApp({ signer }) {
       setSuccess("Voter revoked");
       loadData();
     } catch (err) {
-      setError(err.reason || err.message || "Revoke voter failed");
+      setError(parseError(err));
     }
   }
 
@@ -109,7 +112,7 @@ export default function VoterApp({ signer }) {
       setIssuerAddress("");
       loadData();
     } catch (err) {
-      setError(err.reason || err.message || "Add issuer failed");
+      setError(parseError(err));
     }
   }
 
@@ -124,7 +127,7 @@ export default function VoterApp({ signer }) {
       setIssuerAddress("");
       loadData();
     } catch (err) {
-      setError(err.reason || err.message || "Remove issuer failed");
+      setError(parseError(err));
     }
   }
 
@@ -139,15 +142,47 @@ export default function VoterApp({ signer }) {
       setVoterAddress("");
       loadData();
     } catch (err) {
-      setError(err.reason || err.message || "Unblacklist failed");
+      setError(parseError(err));
     }
   }
 
-  
+
+  function parseError(err) {
+    // MetaMask rejection
+    if (err.code === 4001) return "Transaction rejected by user";
+    // Contract revert reason direct
+    if (err.reason) return err.reason;
+    // Ethers v6 nested error
+    if (err.data?.message) return err.data.message;
+    // Ganache buries the reason in the error message string
+    if (err.message) {
+      const match = err.message.match(/revert (.+?)"/);
+      if (match) return match[1];
+      // Try another common Ganache format
+      const match2 = err.message.match(/reverted with reason string '(.+?)'/);
+      if (match2) return match2[1];
+    }
+    // Check nested info object from Ganache
+    if (err.info?.error?.message) {
+      const match = err.info.error.message.match(/revert (.+)/);
+      if (match) return match[1];
+    }
+    return err.message || "Something went wrong";
+  }
+
   useEffect(() => {
     if (!signer) return;
     const c = new ethers.Contract(contractAddress, abi, signer);
     setContract(c);
+
+    // Check if the connected account is an issuer
+    async function checkIsIssuer() {
+      const address = await signer.getAddress();
+      const result = await c.issuers(address);
+      setIsIssuer(result);
+      onIssuerStatusChange(result);
+    }
+    checkIsIssuer();
   }, [signer]);
 
   // Loads once contract is ready
@@ -198,42 +233,46 @@ export default function VoterApp({ signer }) {
         {status && <p>Status: <strong>{status}</strong></p>}
       </div>
 
-      <hr />
 
-      <h3>Voter Actions</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
-        <label>
-          Voter Address
-          <br />
-          <input
-            placeholder="0x address"
-            value={voterAddress}
-            style={{ width: "100%" }}
-            onChange={(e) => setVoterAddress(e.target.value)}
-          />
-        </label>
-        <button onClick={addVoter}>Add Voter</button>
-        <button onClick={unblacklistVoter}>Unblacklist Voter</button>
-      </div>
+      {isIssuer && (
+        <>
+          <hr />
+          <h3>Voter Actions</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+            <label>
+              Voter Address
+              <br />
+              <input
+                placeholder="0x address"
+                value={voterAddress}
+                style={{ width: "100%" }}
+                onChange={(e) => setVoterAddress(e.target.value)}
+              />
+            </label>
+            <button onClick={addVoter}>Add Voter</button>
+            <button onClick={unblacklistVoter}>Unblacklist Voter</button>
+          </div>
 
-      <hr />
+          <hr />
 
-      <h3>Issuer Management</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
-        <label>
-          Issuer Address
-          <br />
-          <input
-            placeholder="0x address"
-            value={issuerAddress}
-            style={{ width: "100%" }}
-            onChange={(e) => setIssuerAddress(e.target.value)}
-          />
-        </label>
-        <button onClick={addIssuer}>Add Issuer</button>
-        <button onClick={removeIssuer}>Remove Issuer</button>
-      </div>
-
+          <h3>Issuer Management</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+            <label>
+              Issuer Address
+              <br />
+              <input
+                placeholder="0x address"
+                value={issuerAddress}
+                style={{ width: "100%" }}
+                onChange={(e) => setIssuerAddress(e.target.value)}
+              />
+            </label>
+            <button onClick={addIssuer}>Add Issuer</button>
+            <button onClick={removeIssuer}>Remove Issuer</button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
+         

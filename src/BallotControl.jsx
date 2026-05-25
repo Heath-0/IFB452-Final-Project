@@ -1,7 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ethers } from "ethers";
 
-const ballotContractAddress = "0x2f59318154Daa8c3db7d3fACF5868763fE97eD3E";
+const ballotContractAddress = "0x2426Ba9D933D4156f67C0A242f01823B34f5596F";
+
+const voterContractAddress = "0xA9e5e4d7ae4DBbF763CE035a6f570F551489B101";
+
+// Only needed functions from the voter control contract
+const voterControlABI = [
+  "function issuers(address) view returns (bool)",
+  "function getBlockTime()"
+];
 
 // Functions from Ballot Control contract
 const abi = [
@@ -33,8 +41,13 @@ export default function BallotApp({ signer }) {
   const [voteResults, setVoteResults] = useState(null);
   const [resultsBallotId, setResultsBallotId] = useState("");
   const [deactivateBallotId, setDeactivateBallotId] = useState("");
+  const [isIssuer, setIsIssuer] = useState(false);
+  const [ganacheTime, setGanacheTime] = useState("");
+  const [voterContract, setVoterContract] = useState(null);
+  const [baseTimestamp, setBaseTimestamp] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const clockRef = useRef(null);
 
   // Ballots are fetched all at the same time with promise.all
   // Saves time instead of sequentially loading them
@@ -61,7 +74,7 @@ export default function BallotApp({ signer }) {
       );
       setBallots(ballotData);
     } catch (err) {
-      setError("Could not load ballots");
+      setError(parseError(err));
     }
   }
 
@@ -83,7 +96,7 @@ export default function BallotApp({ signer }) {
       setCloseTime("");
       loadBallots();
     } catch (err) {
-      setError(err.reason || err.message || "Create ballot failed");
+      setError(parseError(err));
     }
   }
 
@@ -93,13 +106,13 @@ export default function BallotApp({ signer }) {
       setError(""); setSuccess("");
       if (!contract || !castBallotId || castOptionIndex === "")
         return setError("Please enter a ballot ID and option");
-      const tx = await contract.castVote(castBallotId, castOptionIndex);
+      const tx = await contract.castVote(castBallotId, castOptionIndex, {gasLimit: 200000});
       await tx.wait();
       setSuccess("Vote cast successfully");
       setCastBallotId("");
       setCastOptionIndex("");
     } catch (err) {
-      setError(err.reason || err.message || "Cast vote failed");
+      setError(parseError(err));
     }
   }
 
@@ -114,7 +127,7 @@ export default function BallotApp({ signer }) {
       setVoteResults({ options, counts });
       setResultsBallotId("");
     } catch (err) {
-      setError(err.reason || err.message || "Could not get results");
+      setError(parseError(err));
     }
   }
 
@@ -128,18 +141,127 @@ export default function BallotApp({ signer }) {
       setDeactivateBallotId("");
       loadBallots();
     } catch (err) {
-      setError(err.reason || err.message || "Deactivate ballot failed");
+      setError(parseError(err));
     }
+  }
+
+  async function getBlockTime() {
+    try {
+      const tx = await voterContract.getBlockTime();
+      await tx.wait();
+      // Fetch the new block timestamp and restart the clock from it
+      const block = await window.ethereum.request({
+        method: "eth_getBlockByNumber",
+        params: ["latest", false]
+      });
+      let timestamp = parseInt(block.timestamp, 16);
+      setGanacheTime(new Date(timestamp * 1000).toLocaleString());
+      setSuccess("Ganache time synced");
+      setBaseTimestamp(timestamp);
+    } catch (err) {
+      setError(parseError(err));
+    }
+  }
+
+  function parseError(err) {
+    // MetaMask rejection
+    if (err.code === 4001) return "Transaction rejected by user";
+    // Contract revert reason direct
+    if (err.reason) return err.reason;
+    // Ethers v6 nested error
+    if (err.data?.message) return err.data.message;
+    // Ganache buries the reason in the error message string
+    if (err.message) {
+      const match = err.message.match(/revert (.+?)"/);
+      if (match) return match[1];
+      // Try another common Ganache format
+      const match2 = err.message.match(/reverted with reason string '(.+?)'/);
+      if (match2) return match2[1];
+    }
+    // Check nested info object from Ganache
+    if (err.info?.error?.message) {
+      const match = err.info.error.message.match(/revert (.+)/);
+      if (match) return match[1];
+    }
+    return err.message || "Something went wrong";
   }
 
   useEffect(() => {
     if (!signer) return;
     const c = new ethers.Contract(ballotContractAddress, abi, signer);
+    const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
     setContract(c);
+    setVoterContract(vc);
+    async function checkIsIssuer() {
+      const address = await signer.getAddress();
+      const result = await vc.issuers(address);
+      setIsIssuer(result);
+    }
+    checkIsIssuer();
   }, [signer]);
 
   useEffect(() => {
     loadBallots();
+  }, [contract]);
+
+
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function startClock() {
+      let timestamp = baseTimestamp;
+
+      if (!timestamp) {
+        const block = await window.ethereum.request({
+          method: "eth_getBlockByNumber",
+          params: ["latest", false]
+        });
+        timestamp = parseInt(block.timestamp, 16);
+      }
+
+      // If this effect was cleaned up while we were awaiting, don't start the interval
+      if (cancelled) return;
+
+      if (clockRef.current) clearInterval(clockRef.current);
+
+      clockRef.current = setInterval(() => {
+        timestamp += 1;
+        setGanacheTime(new Date(timestamp * 1000).toLocaleString());
+      }, 1000);
+    }
+
+    startClock();
+
+    return () => {
+      cancelled = true;
+      if (clockRef.current) clearInterval(clockRef.current);
+    };
+  }, [baseTimestamp]);
+
+  // Updates every 10 secs to update open time
+  useEffect(() => {
+    if (!contract) return;
+    const interval = setInterval(async () => {
+      const ids = await contract.getBallotIds();
+      const ballotData = await Promise.all(
+        ids.map(async (id) => {
+          const info = await contract.getBallotInfo(id);
+          const active = await contract.ballotStatus(id);
+          return {
+            id: id.toString(),
+            name: info.name,
+            options: info.options,
+            openTime: new Date(Number(info.openTime) * 1000).toLocaleString(),
+            closeTime: new Date(Number(info.closeTime) * 1000).toLocaleString(),
+            active
+          };
+        })
+      );
+      setBallots(ballotData);
+    }, 10000);
+
+    return () => clearInterval(interval);
   }, [contract]);
 
   return (
@@ -149,7 +271,10 @@ export default function BallotApp({ signer }) {
       {success && <p style={{ color: "green" }}>{success}</p>}
 
       <hr />
-
+      <p style={{ color: "grey" }}>
+            Current Ganache time: <strong>{ganacheTime}</strong> — your open time must be after this
+      </p>
+      <button onClick={getBlockTime}>Sync Ganache Time</button>
       <h3>Ballots</h3>
       <button onClick={loadBallots}>Refresh</button>
       <ul>
@@ -163,55 +288,6 @@ export default function BallotApp({ signer }) {
           </li>
         ))}
       </ul>
-
-      <hr />
-
-      <h3>Create Ballot (Issuers Only)</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
-        <label>
-          Ballot Name
-          <br />
-          <input
-            placeholder="e.g. Best programming language"
-            value={ballotName}
-            style={{ width: "100%" }}
-            onChange={(e) => setBallotName(e.target.value)}
-          />
-        </label>
-        <label>
-          Options (comma separated)
-          <br />
-          <input
-            placeholder="e.g. Python, JavaScript, Rust"
-            value={ballotOptions}
-            style={{ width: "100%" }}
-            onChange={(e) => setBallotOptions(e.target.value)}
-          />
-        </label>
-        <label>
-          Open Time
-          <br />
-          <input
-            type="datetime-local"
-            value={openTime}
-            style={{ width: "100%" }}
-            onChange={(e) => setOpenTime(e.target.value)}
-          />
-        </label>
-        <label>
-          Close Time
-          <br />
-          <input
-            type="datetime-local"
-            value={closeTime}
-            style={{ width: "100%" }}
-            onChange={(e) => setCloseTime(e.target.value)}
-          />
-        </label>
-        <button onClick={createBallot}>Create Ballot</button>
-      </div>
-
-      <hr />
 
       <h3>Cast Vote</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
@@ -263,24 +339,73 @@ export default function BallotApp({ signer }) {
           </ul>
         )}
       </div>
-
       <hr />
 
-      <h3>Deactivate Ballot (Issuers Only)</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
-        <label>
-          Ballot ID
-          <br />
-          <input
-            placeholder="e.g. 0"
-            value={deactivateBallotId}
-            style={{ width: "100%" }}
-            onChange={(e) => setDeactivateBallotId(e.target.value)}
-          />
-        </label>
-        <button onClick={deactivateBallot}>Deactivate Ballot</button>
-      </div>
+      {isIssuer && (
+        <>
+          <h2>Issuers Only Below</h2>
+          <h3>Create Ballot</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+            <label>
+              Ballot Name
+              <br />
+              <input
+                placeholder="e.g. Best programming language"
+                value={ballotName}
+                style={{ width: "100%" }}
+                onChange={(e) => setBallotName(e.target.value)}
+              />
+            </label>
+            <label>
+              Options (comma separated)
+              <br />
+              <input
+                placeholder="e.g. Python, JavaScript, Rust"
+                value={ballotOptions}
+                style={{ width: "100%" }}
+                onChange={(e) => setBallotOptions(e.target.value)}
+              />
+            </label>
+            <label>
+              Open Time
+              <br />
+              <input
+                type="datetime-local"
+                value={openTime}
+                style={{ width: "100%" }}
+                onChange={(e) => setOpenTime(e.target.value)}
+              />
+            </label>
+            <label>
+              Close Time
+              <br />
+              <input
+                type="datetime-local"
+                value={closeTime}
+                style={{ width: "100%" }}
+                onChange={(e) => setCloseTime(e.target.value)}
+              />
+            </label>
+            <button onClick={createBallot}>Create Ballot</button>
+          </div>
 
+          <hr />
+          <h3>Deactivate Ballot</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+            <label>
+              Ballot ID
+              <br />
+              <input
+                placeholder="e.g. 0"
+                value={deactivateBallotId}
+                style={{ width: "100%" }}
+                onChange={(e) => setDeactivateBallotId(e.target.value)}
+              />
+            </label>
+            <button onClick={deactivateBallot}>Deactivate Ballot</button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

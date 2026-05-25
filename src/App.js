@@ -8,8 +8,8 @@ function App() {
   // Wallet connection managed in app.js to pass to both contracts at once
   const [signer, setSigner] = useState(null);
   const [account, setAccount] = useState("");
+  const [isIssuer, setIsIssuer] = useState(false);
   const [error, setError] = useState("");
-
 
   // Ganache for testing
   async function switchToGanache() {
@@ -18,7 +18,7 @@ function App() {
     }
     await window.ethereum.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: "1337" }]
+      params: [{ chainId: "0x539" }] // 1337 in hex
     });
   }
 
@@ -62,10 +62,10 @@ function App() {
               <Link to="/ballots">Ballot Control</Link>
             </nav>
           </div>
-          {/*Signer and account passed here*/}
+          {/*Signer, account and isIssuer passed here*/}
           <Routes>
-            <Route path="/" element={<VoterApp signer={signer} account={account} />} />
-            <Route path="/ballots" element={<BallotApp signer={signer} account={account} />} />
+            <Route path="/" element={<VoterApp signer={signer} account={account} onIssuerStatusChange={setIsIssuer}/>} />
+            <Route path="/ballots" element={<BallotApp signer={signer} account={account} isIssuer={isIssuer}/>} />
           </Routes>
         </>
       )}

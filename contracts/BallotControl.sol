@@ -31,9 +31,9 @@ contract BallotControl {
     uint64[] private ballotIDs;
 
     // Maps to store vote counts and if the voter has voted on ballot
-    mapping(uint64 => mapping(uint256 => uint256)) private voteCounts;
+    mapping(uint64 => mapping(uint8 => uint32)) private voteCounts;
     mapping(uint64 => mapping(address => bool)) private hasVotedOnBallot;
-    mapping(uint64 => mapping(address => uint256)) private voterChoice;  
+    mapping(uint64 => mapping(address => uint8)) private voterChoice;  
 
     modifier onlyIssuer() {
         require(voterControl.issuers(msg.sender), "Only an issuer can call this function");
@@ -123,30 +123,30 @@ contract BallotControl {
         require(ballotStatus(_ballotID), "Ballot is not available");
         
         // Increment voters option by one
-        voteCounts[_ballotID][_optionIndex]++;
-        voterChoice[_ballotID][msg.sender] = _optionIndex;
+        voteCounts[_ballotID][uint8(_optionIndex)]++;
+        voterChoice[_ballotID][msg.sender] = uint8(_optionIndex);
         hasVotedOnBallot[_ballotID][msg.sender] = true;
 
         emit VoteCast(_ballotID, msg.sender, _optionIndex);
     }
 
-    function getCount(uint64 _ballotID) external view realBallot(_ballotID) returns (string[] memory, uint256[] memory) {
+    function getCount(uint64 _ballotID) external view realBallot(_ballotID) returns (string[] memory, uint32[] memory) {
 
         uint256 noOfOptions = ballots[_ballotID].options.length;
 
         string[] memory namesOfOptions = new string[](noOfOptions);
-        uint256[] memory countOfOptions = new uint256[](noOfOptions);
+        uint32[] memory countOfOptions = new uint32[](noOfOptions);
 
         for (uint256 i = 0; i < noOfOptions; i++) {
             namesOfOptions[i] = ballots[_ballotID].options[i];
-            countOfOptions[i] = voteCounts[_ballotID][i];
+            countOfOptions[i] = voteCounts[_ballotID][uint8(i)];
         }
 
         return (namesOfOptions, countOfOptions);
     }
 
         // Returns what each voter chose for a given ballot, only callable after ballot has closed
-    function getVoterChoices(uint64 _ballotID) public view realBallot(_ballotID) returns (address[] memory, uint256[] memory) {
+    function getVoterChoices(uint64 _ballotID) public view realBallot(_ballotID) returns (address[] memory, uint8[] memory) {
         // To stop voting being biased you can only see what the individual vots are after ballot is closed
         require(!ballotStatus(_ballotID), "Ballot must be closed to view voter choices");
         
@@ -164,7 +164,7 @@ contract BallotControl {
         
         // Build arrays of voters and their choices
         address[] memory votedAddresses = new address[](voteCount);
-        uint256[] memory choices = new uint256[](voteCount);
+        uint8[] memory choices = new uint8[](voteCount);
         
         uint256 index = 0;
         for (uint256 i = 0; i < voters.length; i++) {

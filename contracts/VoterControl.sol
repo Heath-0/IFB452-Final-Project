@@ -66,7 +66,7 @@ contract VoterControl {
         issuers[_issuer] = false;
 
         // Swap and pop algo to remove adresses
-        for (uint i = 0; i < issuerAddresses.length; i++) {
+        for (uint256 i = 0; i < issuerAddresses.length; i++) {
             if (issuerAddresses[i] == _issuer) {
                 issuerAddresses[i] = issuerAddresses[issuerAddresses.length - 1];
                 issuerAddresses.pop();
@@ -93,7 +93,7 @@ contract VoterControl {
         voterStatus[_voter] = VoterStatus.Blacklisted;
 
         // Swap and pop algo to remove adresses
-        for (uint i = 0; i < voterAddresses.length; i++) {
+        for (uint256 i = 0; i < voterAddresses.length; i++) {
             if (voterAddresses[i] == _voter) {
                 voterAddresses[i] = voterAddresses[voterAddresses.length - 1];
                 voterAddresses.pop();

@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { ethers } from "ethers";
 
-const ballotContractAddress = "0x2d095732B89B30B6d098056213d2f31e2aa9E021";
+const ballotContractAddress = "0xe605bED86aE182Be6DbaF235F983Fd88237Bf02a";
 
-const voterContractAddress = "0x4bd023073413E8a5eE3b789Dd3A1c0A7476c0f7F";
+const voterContractAddress = "0xE2fB0ec9442f3E83A4957ea64281B01E3528f998";
 
 // Only needed functions from the voter control contract
 const voterControlABI = [

@@ -8,9 +8,7 @@ const voterContractAddress = "0x3B129feFe05b2E567c06937bF122c61FEEc4A8c4";
 // Only needed functions from the voter control contract
 const voterControlABI = [
   "function issuers(address) view returns (bool)",
-  "function getBlockTime()",
-  "function viewEligibleVoters() view returns (address[])",
-  "function isEligible(address) view returns (bool)"
+  "function getBlockTime()"
 ];
 
 // Functions from Ballot Control contract
@@ -35,7 +33,6 @@ const abi = [
 export default function BallotApp({ signer }) {
   const [contract, setContract] = useState(null);
   const [ballots, setBallots] = useState([]);
-  const [voterContract, setVoterContract] = useState(null);
 
   const [ballotName, setBallotName] = useState("");
   const [ballotOptions, setBallotOptions] = useState("");
@@ -51,14 +48,15 @@ export default function BallotApp({ signer }) {
   const [voterChoices, setVoterChoices] = useState([]);
   const [choicesBallotId, setChoicesBallotId] = useState("");
 
-
+  // Timing state variables
   const [ganacheTime, setGanacheTime] = useState("");
   const [baseTimestamp, setBaseTimestamp] = useState(null);
   const clockRef = useRef(null);
 
+  // Error/ Success state variables
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  
+
 
   // Ballots are fetched all at the same time with promise.all
   // Saves time instead of sequentially loading them
@@ -96,7 +94,7 @@ export default function BallotApp({ signer }) {
       if (!contract || !ballotName || !ballotOptions || !openTime || !closeTime) {
         return setError("Please fill in all fields");
       }
-        
+
       const optionsArray = ballotOptions.split(",").map((o) => o.trim());
       const openUnixTime = Math.floor(new Date(openTime).getTime() / 1000);
       const closeUnixTime = Math.floor(new Date(closeTime).getTime() / 1000);
@@ -123,8 +121,8 @@ export default function BallotApp({ signer }) {
       if (!contract || !castBallotId || castOptionIndex === "") {
         return setError("Please enter a ballot ID and option");
       }
-        
-      const tx = await contract.castVote(castBallotId, castOptionIndex, {gasLimit: 200000});
+
+      const tx = await contract.castVote(castBallotId, castOptionIndex, { gasLimit: 200000 });
       await tx.wait();
 
       setSuccess("Vote cast successfully");
@@ -137,14 +135,13 @@ export default function BallotApp({ signer }) {
   }
 
   // Gets count using function in the ballot control contract
-  // need to update so it can only be called when ballot is closed.
   async function getCount() {
     try {
       setError("");
       if (!contract || !resultsBallotId) {
         return setError("Please enter a ballot ID");
       }
-      const [options, counts] = await contract.getCount(resultsBallotId, { gasLimit: 200000 });
+      const [options, counts] = await contract.getCount(resultsBallotId);
       setVoteResults({ options, counts });
       setResultsBallotId("");
     } catch (err) {
@@ -200,7 +197,8 @@ export default function BallotApp({ signer }) {
   // A dummy function is called in VoterControl.sol so Ganache automines it and advances the time
   async function getBlockTime() {
     try {
-      const tx = await voterContract.getBlockTime();
+      const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
+      const tx = await vc.getBlockTime();
       await tx.wait();
       // Fetch the new block timestamp and restart the clock from it
       const block = await window.ethereum.request({
@@ -225,10 +223,6 @@ export default function BallotApp({ signer }) {
     if (err.reason) {
       return err.reason;
     }
-    // Ethers v6 nested error
-    if (err.data?.message) {
-      return err.data.message;
-    }
     // Ganache buries the reason in the error message string
     if (err.message) {
       const match = err.message.match(/revert (.+?)"/);
@@ -240,14 +234,7 @@ export default function BallotApp({ signer }) {
       if (match2) {
         return match2[1];
       }
-    }
-    // Check nested info object from Ganache
-    if (err.info?.error?.message) {
-      const match = err.info.error.message.match(/revert (.+)/);
-      if (match) {
-        return match[1];
-      }
-    }
+    }   
     return err.message || "Something went wrong";
   }
 
@@ -258,7 +245,7 @@ export default function BallotApp({ signer }) {
     const c = new ethers.Contract(ballotContractAddress, abi, signer);
     const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
     setContract(c);
-    setVoterContract(vc);
+
     async function checkIsIssuer() {
       const address = await signer.getAddress();
       const result = await vc.issuers(address);
@@ -310,36 +297,10 @@ export default function BallotApp({ signer }) {
       cancelled = true;
       if (clockRef.current) {
         clearInterval(clockRef.current);
-      } 
+      }
     };
   }, [baseTimestamp]);
 
-  // Updates every 10 secs to update ballot open or closed status
-  useEffect(() => {
-    if (!contract) {
-      return;
-    }
-    const interval = setInterval(async () => {
-      const ids = await contract.getBallotIds();
-      const ballotData = await Promise.all(
-        ids.map(async (id) => {
-          const info = await contract.getBallotInfo(id);
-          const active = await contract.ballotStatus(id);
-          return {
-            id: id.toString(),
-            name: info.name,
-            options: info.options,
-            openTime: new Date(Number(info.openTime) * 1000).toLocaleString(),
-            closeTime: new Date(Number(info.closeTime) * 1000).toLocaleString(),
-            active
-          };
-        })
-      );
-      setBallots(ballotData);
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [contract]);
 
   return (
     <div style={{ padding: 20 }}>
@@ -348,10 +309,11 @@ export default function BallotApp({ signer }) {
       {success && <p style={{ color: "green" }}>{success}</p>}
 
       <hr />
-      <p style={{ color: "grey" }}>
-            Current Ganache time: <strong>{ganacheTime}</strong> — your open time must be after this
+      <p style={{ color: "black" }}>
+        Current Ganache time: <strong>{ganacheTime}</strong>
       </p>
       <button onClick={getBlockTime}>Sync Ganache Time</button>
+
       <h3>Ballots</h3>
       <button onClick={loadBallots}>Refresh</button>
       <ul>

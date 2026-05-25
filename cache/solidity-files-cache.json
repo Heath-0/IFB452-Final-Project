@@ -1,9 +1,9 @@
 {
   "_format": "hh-sol-cache-2",
   "files": {
-    "C:\\Users\\hosmo\\OneDrive\\Documents\\Uni\\Year3Sem1\\IFB452\\Final Project\\contracts\\BallotControl.sol": {
-      "lastModificationDate": 1779700010523,
-      "contentHash": "585848fe3b2f47fd8863f0dc41f0604b",
+    "/Users/heathosmond/UniFolder/Year3/Sem1/IFB452/FinalProject/IFB452-Final-Project/contracts/BallotControl.sol": {
+      "lastModificationDate": 1779705256951,
+      "contentHash": "a4a8b19aa09c613d4a95d8a8ac2848ed",
       "sourceName": "contracts/BallotControl.sol",
       "solcConfig": {
         "version": "0.8.18",
@@ -38,9 +38,9 @@
         "BallotControl"
       ]
     },
-    "C:\\Users\\hosmo\\OneDrive\\Documents\\Uni\\Year3Sem1\\IFB452\\Final Project\\contracts\\VoterControl.sol": {
-      "lastModificationDate": 1779699949442,
-      "contentHash": "4d36788a0862d6ac159fd81bb7fc10d5",
+    "/Users/heathosmond/UniFolder/Year3/Sem1/IFB452/FinalProject/IFB452-Final-Project/contracts/VoterControl.sol": {
+      "lastModificationDate": 1779705256951,
+      "contentHash": "964ad954b14465ed2ca582d4b737a11b",
       "sourceName": "contracts/VoterControl.sol",
       "solcConfig": {
         "version": "0.8.18",

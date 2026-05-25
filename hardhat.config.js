@@ -6,8 +6,8 @@ module.exports = {
 
   networks: {
     ganache: {
-      url: process.env.GANACHE_RPC_URL,
-      accounts: [process.env.PRIVATE_KEY],
+      url: "http://127.0.0.1:7545",
+      accounts: ["0xf2dce09c58cf767e01070f7db2e63eac20f321d4c75f9a8024801acbdeec2bd8"],
     },
   },
 };

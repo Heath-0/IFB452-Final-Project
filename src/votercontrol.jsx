@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-const contractAddress = "0x3B129feFe05b2E567c06937bF122c61FEEc4A8c4";
+const contractAddress = "0x4bd023073413E8a5eE3b789Dd3A1c0A7476c0f7F";
 
 // Functions in VoterControl.sol
 const abi = [

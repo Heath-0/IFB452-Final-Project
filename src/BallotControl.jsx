@@ -1,14 +1,16 @@
 import { useEffect, useState, useRef } from "react";
 import { ethers } from "ethers";
 
-const ballotContractAddress = "0x2426Ba9D933D4156f67C0A242f01823B34f5596F";
+const ballotContractAddress = "0x135c33C4b07aEA935E4e1460738d991d5235EC66";
 
-const voterContractAddress = "0xA9e5e4d7ae4DBbF763CE035a6f570F551489B101";
+const voterContractAddress = "0x3B129feFe05b2E567c06937bF122c61FEEc4A8c4";
 
 // Only needed functions from the voter control contract
 const voterControlABI = [
   "function issuers(address) view returns (bool)",
-  "function getBlockTime()"
+  "function getBlockTime()",
+  "function viewEligibleVoters() view returns (address[])",
+  "function isEligible(address) view returns (bool)"
 ];
 
 // Functions from Ballot Control contract
@@ -23,6 +25,7 @@ const abi = [
   "function createBallot(string _name, string[] _options, uint64 _openTime, uint64 _closeTime)",
   "function deactivateBallot(uint64 _ballotID)",
   "function castVote(uint64 _ballotID, uint64 _optionIndex)",
+  "function getVoterChoices(uint64 _ballotID) view returns (address[], uint256[])",
 
   "event BallotCreated(uint64 indexed ballotID, string name)",
   "event BallotDeactivated(uint64 indexed ballotID)",
@@ -32,22 +35,30 @@ const abi = [
 export default function BallotApp({ signer }) {
   const [contract, setContract] = useState(null);
   const [ballots, setBallots] = useState([]);
+  const [voterContract, setVoterContract] = useState(null);
+
   const [ballotName, setBallotName] = useState("");
   const [ballotOptions, setBallotOptions] = useState("");
   const [openTime, setOpenTime] = useState("");
   const [closeTime, setCloseTime] = useState("");
   const [castBallotId, setCastBallotId] = useState("");
   const [castOptionIndex, setCastOptionIndex] = useState("");
+
+  const [isIssuer, setIsIssuer] = useState(false);
   const [voteResults, setVoteResults] = useState(null);
   const [resultsBallotId, setResultsBallotId] = useState("");
   const [deactivateBallotId, setDeactivateBallotId] = useState("");
-  const [isIssuer, setIsIssuer] = useState(false);
+  const [voterChoices, setVoterChoices] = useState([]);
+  const [choicesBallotId, setChoicesBallotId] = useState("");
+
+
   const [ganacheTime, setGanacheTime] = useState("");
-  const [voterContract, setVoterContract] = useState(null);
   const [baseTimestamp, setBaseTimestamp] = useState(null);
+  const clockRef = useRef(null);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const clockRef = useRef(null);
+  
 
   // Ballots are fetched all at the same time with promise.all
   // Saves time instead of sequentially loading them
@@ -82,19 +93,24 @@ export default function BallotApp({ signer }) {
   async function createBallot() {
     try {
       setError(""); setSuccess("");
-      if (!contract || !ballotName || !ballotOptions || !openTime || !closeTime)
+      if (!contract || !ballotName || !ballotOptions || !openTime || !closeTime) {
         return setError("Please fill in all fields");
+      }
+        
       const optionsArray = ballotOptions.split(",").map((o) => o.trim());
       const openUnixTime = Math.floor(new Date(openTime).getTime() / 1000);
       const closeUnixTime = Math.floor(new Date(closeTime).getTime() / 1000);
-      const tx = await contract.createBallot(ballotName, optionsArray, openUnixTime, closeUnixTime);
+
+      const tx = await contract.createBallot(ballotName, optionsArray, openUnixTime, closeUnixTime, { gasLimit: 500000 });
       await tx.wait();
+
       setSuccess("Ballot created successfully");
       setBallotName("");
       setBallotOptions("");
       setOpenTime("");
       setCloseTime("");
       loadBallots();
+
     } catch (err) {
       setError(parseError(err));
     }
@@ -104,26 +120,31 @@ export default function BallotApp({ signer }) {
   async function castVote() {
     try {
       setError(""); setSuccess("");
-      if (!contract || !castBallotId || castOptionIndex === "")
+      if (!contract || !castBallotId || castOptionIndex === "") {
         return setError("Please enter a ballot ID and option");
+      }
+        
       const tx = await contract.castVote(castBallotId, castOptionIndex, {gasLimit: 200000});
       await tx.wait();
+
       setSuccess("Vote cast successfully");
       setCastBallotId("");
       setCastOptionIndex("");
+
     } catch (err) {
       setError(parseError(err));
     }
   }
 
-
   // Gets count using function in the ballot control contract
-  // need to update so it can only be called whe ballot is closed.
+  // need to update so it can only be called when ballot is closed.
   async function getCount() {
     try {
       setError("");
-      if (!contract || !resultsBallotId) return setError("Please enter a ballot ID");
-      const [options, counts] = await contract.getCount(resultsBallotId);
+      if (!contract || !resultsBallotId) {
+        return setError("Please enter a ballot ID");
+      }
+      const [options, counts] = await contract.getCount(resultsBallotId, { gasLimit: 200000 });
       setVoteResults({ options, counts });
       setResultsBallotId("");
     } catch (err) {
@@ -131,12 +152,17 @@ export default function BallotApp({ signer }) {
     }
   }
 
+  // Deactivates a ballot, only done by an issuer
   async function deactivateBallot() {
     try {
       setError(""); setSuccess("");
-      if (!contract || !deactivateBallotId) return setError("Please enter a ballot ID");
-      const tx = await contract.deactivateBallot(deactivateBallotId);
+      if (!contract || !deactivateBallotId) {
+        return setError("Please enter a ballot ID");
+      }
+
+      const tx = await contract.deactivateBallot(deactivateBallotId, { gasLimit: 200000 });
       await tx.wait();
+
       setSuccess("Ballot deactivated");
       setDeactivateBallotId("");
       loadBallots();
@@ -145,6 +171,33 @@ export default function BallotApp({ signer }) {
     }
   }
 
+  // Uses view function from ballotcontrol to show what addresses voted for what and on what ballot
+  // Only callable after ballot is closed
+  async function getVoterChoices() {
+    try {
+      setError("");
+      if (!contract || !choicesBallotId) {
+        return setError("Please enter a ballot ID");
+      }
+
+      const info = await contract.getBallotInfo(choicesBallotId);
+      const [voters, choiceIndexes] = await contract.getVoterChoices(choicesBallotId);
+
+      const choices = voters.map((voter, index) => ({
+        voter,
+        choice: info.options[Number(choiceIndexes[index])]
+      }));
+
+      setVoterChoices(choices);
+      setChoicesBallotId("");
+    } catch (err) {
+      setError(parseError(err));
+    }
+  }
+
+  // Needed to add as the ganache block time was only updating when a block was mined
+  // This affected the ballot open and close times
+  // A dummy function is called in VoterControl.sol so Ganache automines it and advances the time
   async function getBlockTime() {
     try {
       const tx = await voterContract.getBlockTime();
@@ -165,29 +218,43 @@ export default function BallotApp({ signer }) {
 
   function parseError(err) {
     // MetaMask rejection
-    if (err.code === 4001) return "Transaction rejected by user";
+    if (err.code === 4001) {
+      return "Transaction rejected by user";
+    }
     // Contract revert reason direct
-    if (err.reason) return err.reason;
+    if (err.reason) {
+      return err.reason;
+    }
     // Ethers v6 nested error
-    if (err.data?.message) return err.data.message;
+    if (err.data?.message) {
+      return err.data.message;
+    }
     // Ganache buries the reason in the error message string
     if (err.message) {
       const match = err.message.match(/revert (.+?)"/);
-      if (match) return match[1];
+      if (match) {
+        return match[1];
+      }
       // Try another common Ganache format
       const match2 = err.message.match(/reverted with reason string '(.+?)'/);
-      if (match2) return match2[1];
+      if (match2) {
+        return match2[1];
+      }
     }
     // Check nested info object from Ganache
     if (err.info?.error?.message) {
       const match = err.info.error.message.match(/revert (.+)/);
-      if (match) return match[1];
+      if (match) {
+        return match[1];
+      }
     }
     return err.message || "Something went wrong";
   }
 
   useEffect(() => {
-    if (!signer) return;
+    if (!signer) {
+      return;
+    }
     const c = new ethers.Contract(ballotContractAddress, abi, signer);
     const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
     setContract(c);
@@ -205,13 +272,16 @@ export default function BallotApp({ signer }) {
   }, [contract]);
 
 
-
+  // Create our own clock incrementing based on ganaches timestamp
+  // Not super accurate but works for proof of concept
   useEffect(() => {
     let cancelled = false;
 
+    // Uses block timestamp called baseTimestamp to increment it by one every second
     async function startClock() {
       let timestamp = baseTimestamp;
 
+      // If timestamp is null, fetches the curernt block timestamp
       if (!timestamp) {
         const block = await window.ethereum.request({
           method: "eth_getBlockByNumber",
@@ -223,8 +293,11 @@ export default function BallotApp({ signer }) {
       // If this effect was cleaned up while we were awaiting, don't start the interval
       if (cancelled) return;
 
-      if (clockRef.current) clearInterval(clockRef.current);
+      if (clockRef.current) {
+        clearInterval(clockRef.current);
 
+      }
+      // Start own our clock based on the timestamp of the last block
       clockRef.current = setInterval(() => {
         timestamp += 1;
         setGanacheTime(new Date(timestamp * 1000).toLocaleString());
@@ -235,13 +308,17 @@ export default function BallotApp({ signer }) {
 
     return () => {
       cancelled = true;
-      if (clockRef.current) clearInterval(clockRef.current);
+      if (clockRef.current) {
+        clearInterval(clockRef.current);
+      } 
     };
   }, [baseTimestamp]);
 
-  // Updates every 10 secs to update open time
+  // Updates every 10 secs to update ballot open or closed status
   useEffect(() => {
-    if (!contract) return;
+    if (!contract) {
+      return;
+    }
     const interval = setInterval(async () => {
       const ids = await contract.getBallotIds();
       const ballotData = await Promise.all(
@@ -339,7 +416,31 @@ export default function BallotApp({ signer }) {
           </ul>
         )}
       </div>
+
       <hr />
+      <h3>Voter Choices</h3>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>
+        <label>
+          Ballot ID
+          <br />
+          <input
+            placeholder="e.g. 0"
+            value={choicesBallotId}
+            style={{ width: "100%" }}
+            onChange={(e) => setChoicesBallotId(e.target.value)}
+          />
+        </label>
+        <button onClick={getVoterChoices}>Get Voter Choices</button>
+        {voterChoices.length > 0 && (
+          <ul>
+            {voterChoices.map((vc, idx) => (
+              <li key={idx}>
+                {vc.voter}: voted for <strong>{vc.choice}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {isIssuer && (
         <>

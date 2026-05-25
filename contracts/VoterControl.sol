@@ -10,9 +10,9 @@ contract VoterControl {
     mapping(address => VoterStatus) public voterStatus;
 
     // Used to reveal a list of issuer addresses and list of voter addresses
-    address[] public issuerAddresses;
+    address[] private issuerAddresses;
     // Used to reveal a list of voter addresses
-    address[] public voterAddresses;
+    address[] private voterAddresses;
 
     enum VoterStatus { Unregistered, Eligible, Blacklisted }
 
@@ -36,22 +36,22 @@ contract VoterControl {
     }
 
     // Returns all addresses that have ever been added as issuers
-    function viewIssuers() public view returns (address[] memory) {
+    function viewIssuers() external view returns (address[] memory) {
         return issuerAddresses;
     }
 
     // Returns all addresses that have ever been registered as voters
-    function viewEligibleVoters() public view returns (address[] memory) {
+    function viewEligibleVoters() external view returns (address[] memory) {
         return voterAddresses;
     }
 
     // Returns the status of a specific address
-    function getVoterStatus(address _voter) public view returns (VoterStatus) {
+    function getVoterStatus(address _voter) external view returns (VoterStatus) {
         return voterStatus[_voter];
     }
 
     // Function to add an issuer address, only able to be called by existing issuer/s
-    function addIssuer(address _issuer) public onlyIssuer {
+    function addIssuer(address _issuer) external onlyIssuer {
         require(!issuers[_issuer], "Address is already an issuer");
         issuers[_issuer] = true;
         issuerAddresses.push(_issuer);
@@ -59,7 +59,7 @@ contract VoterControl {
     }
 
     // Function to remove an issuer from issuer map
-    function removeIssuer(address _issuer) public onlyIssuer {
+    function removeIssuer(address _issuer) external onlyIssuer {
         require(issuers[_issuer], "Address is not an issuer");
         // Prevents the app from not having any issuers by not allowing an issuer to remove themselves
         require(_issuer != msg.sender, "Issuer cannot remove themselves");
@@ -77,7 +77,8 @@ contract VoterControl {
     }
 
     // Add eligible voter to map, checks if address is blacklisted or already eligible
-    function addVoter(address _voter) public onlyIssuer {
+    function addVoter(address _voter) external onlyIssuer {
+        require(voterStatus[_voter] != VoterStatus.Blacklisted, "Address is blacklisted");
         require(voterStatus[_voter] == VoterStatus.Unregistered, "Address has already been registered");
         
         voterStatus[_voter] = VoterStatus.Eligible;
@@ -86,7 +87,7 @@ contract VoterControl {
     }
 
     // Revoke a voters eligibility  
-    function revokeVoter(address _voter) public onlyIssuer {
+    function revokeVoter(address _voter) external onlyIssuer {
         require(voterStatus[_voter] == VoterStatus.Eligible, "Address is not currently registered");
         
         voterStatus[_voter] = VoterStatus.Blacklisted;
@@ -103,7 +104,7 @@ contract VoterControl {
     }
 
     // Function to unblacklist a voter if done by mistake
-    function unblacklistVoter(address _voter) public onlyIssuer {
+    function unblacklistVoter(address _voter) external onlyIssuer {
         require(voterStatus[_voter] == VoterStatus.Blacklisted, "Address is not blacklisted");
         
         voterStatus[_voter] = VoterStatus.Eligible;
@@ -112,11 +113,11 @@ contract VoterControl {
     }
 
     // Checks if voter address is eligible to vote, returns a bool
-    function isEligible(address _voter) public view returns (bool) {
+    function isEligible(address _voter) external view returns (bool) {
         return voterStatus[_voter] == VoterStatus.Eligible;
     }
 
-    function getBlockTime() public {
+    function getBlockTime() external {
         // Dummy function to transact and force ganache to update the blocktime 
     }
 }

@@ -28,12 +28,12 @@ contract BallotControl {
     // Used to assign a ballot an ID
     uint64 public ballotCount;
     // List of ballot ids
-    uint64[] ballotIDs;
+    uint64[] private ballotIDs;
 
     // Maps to store vote counts and if the voter has voted on ballot
-    mapping(uint64 => mapping(uint256 => uint256)) public voteCounts;
-    mapping(uint64 => mapping(address => bool)) public hasVotedOnBallot;
-    mapping(uint64 => mapping(address => uint256)) public voterChoice;  
+    mapping(uint64 => mapping(uint256 => uint256)) private voteCounts;
+    mapping(uint64 => mapping(address => bool)) private hasVotedOnBallot;
+    mapping(uint64 => mapping(address => uint256)) private voterChoice;  
 
     modifier onlyIssuer() {
         require(voterControl.issuers(msg.sender), "Only an issuer can call this function");
@@ -61,7 +61,7 @@ contract BallotControl {
         string[] memory _options,
         uint64 _openTime,
         uint64 _closeTime
-    ) public onlyIssuer {
+    ) external onlyIssuer {
         require(_options.length >= 2, "A ballot must have at least two options");
         require(_closeTime > _openTime, "Close time must be after open time");
         require(_openTime >= block.timestamp, "Open time must be in the future");
@@ -96,7 +96,7 @@ contract BallotControl {
     }
 
     // Issuer can call to manually deactivate
-    function deactivateBallot(uint64 _ballotID) public onlyIssuer realBallot(_ballotID) {
+    function deactivateBallot(uint64 _ballotID) external onlyIssuer realBallot(_ballotID) {
         require(ballots[_ballotID].active == true, "Ballot is already inactive");
 
         // Set ballot active var to false
@@ -106,13 +106,13 @@ contract BallotControl {
     }
 
     // Returns ballot info
-    function getBallotInfo(uint64 _ballotID) public view realBallot(_ballotID) returns (string memory name, string[] memory options, uint256 openTime, uint256 closeTime, bool active) {
+    function getBallotInfo(uint64 _ballotID) external view realBallot(_ballotID) returns (string memory name, string[] memory options, uint256 openTime, uint256 closeTime, bool active) {
             Ballot storage b = ballots[_ballotID];
             return (b.name, b.options, b.openTime, b.closeTime, b.active);
         }
 
     // Returns all ballot IDs issued
-    function getBallotIds() public view returns (uint64[] memory) {
+    function getBallotIds() external view returns (uint64[] memory) {
         return ballotIDs;
     }
 
@@ -130,7 +130,7 @@ contract BallotControl {
         emit VoteCast(_ballotID, msg.sender, _optionIndex);
     }
 
-    function getCount(uint64 _ballotID) public view realBallot(_ballotID) returns (string[] memory, uint256[] memory) {
+    function getCount(uint64 _ballotID) external view realBallot(_ballotID) returns (string[] memory, uint256[] memory) {
 
         uint256 noOfOptions = ballots[_ballotID].options.length;
 
@@ -143,5 +143,38 @@ contract BallotControl {
         }
 
         return (namesOfOptions, countOfOptions);
+    }
+
+        // Returns what each voter chose for a given ballot, only callable after ballot has closed
+    function getVoterChoices(uint64 _ballotID) public view realBallot(_ballotID) returns (address[] memory, uint256[] memory) {
+        // To stop voting being biased you can only see what the individual vots are after ballot is closed
+        require(!ballotStatus(_ballotID), "Ballot must be closed to view voter choices");
+        
+        // Calls from other contract VoterControl
+        address[] memory voters = voterControl.viewEligibleVoters();
+        
+        // Count how many voters actually voted on this ballot
+        // Needed to allocate array sizes
+        uint256 voteCount = 0;
+        for (uint256 i = 0; i < voters.length; i++) {
+            if (hasVotedOnBallot[_ballotID][voters[i]]) {
+                voteCount++;
+            }
+        }
+        
+        // Build arrays of voters and their choices
+        address[] memory votedAddresses = new address[](voteCount);
+        uint256[] memory choices = new uint256[](voteCount);
+        
+        uint256 index = 0;
+        for (uint256 i = 0; i < voters.length; i++) {
+            if (hasVotedOnBallot[_ballotID][voters[i]]) {
+                votedAddresses[index] = voters[i];
+                choices[index] = voterChoice[_ballotID][voters[i]];
+                index++;
+            }
+        }
+        
+        return (votedAddresses, choices);
     }
 }

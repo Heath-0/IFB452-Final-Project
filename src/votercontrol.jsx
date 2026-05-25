@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-const contractAddress = "0xA9e5e4d7ae4DBbF763CE035a6f570F551489B101";
+const contractAddress = "0x3B129feFe05b2E567c06937bF122c61FEEc4A8c4";
 
 // Functions in VoterControl.sol
 const abi = [
@@ -17,6 +17,7 @@ const abi = [
   "function addVoter(address _voter)",
   "function revokeVoter(address _voter)",
   "function unblacklistVoter(address _voter)",
+  "function viewEligibleVoters() view returns (address[])",
 
   "function getBlockTime()",
 
@@ -75,7 +76,7 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
     try {
       setError(""); setSuccess("");
       if (!ethers.isAddress(voterAddress)) return setError("Enter a valid address");
-      const tx = await contract.addVoter(voterAddress);
+      const tx = await contract.addVoter(voterAddress, { gasLimit: 200000 });
       //Wait for tx confirmation
       await tx.wait();
       setSuccess("Voter added successfully");
@@ -90,7 +91,7 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
   async function revokeVoter(addr) {
     try {
       setError(""); setSuccess("");
-      const tx = await contract.revokeVoter(addr);
+      const tx = await contract.revokeVoter(addr, { gasLimit: 200000 });
       //Wait for tx confirmation
       await tx.wait();
       setSuccess("Voter revoked");
@@ -105,7 +106,7 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
     try {
       setError(""); setSuccess("");
       if (!ethers.isAddress(issuerAddress)) return setError("Enter a valid address");
-      const tx = await contract.addIssuer(issuerAddress);
+      const tx = await contract.addIssuer(issuerAddress, { gasLimit: 200000 });
       //Wait for tx confirmation
       await tx.wait();
       setSuccess("Issuer added successfully");
@@ -120,7 +121,7 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
     try {
       setError(""); setSuccess("");
       if (!ethers.isAddress(issuerAddress)) return setError("Enter a valid address");
-      const tx = await contract.removeIssuer(issuerAddress);
+      const tx = await contract.removeIssuer(issuerAddress, { gasLimit: 200000 });
       //Wait for tx confirmation
       await tx.wait();
       setSuccess("Issuer removed successfully");
@@ -136,7 +137,7 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
     try {
       setError(""); setSuccess("");
       if (!ethers.isAddress(voterAddress)) return setError("Enter a valid address");
-      const tx = await contract.unblacklistVoter(voterAddress);
+      const tx = await contract.unblacklistVoter(voterAddress, { gasLimit: 200000 });
       await tx.wait();
       setSuccess("Voter unblacklisted");
       setVoterAddress("");

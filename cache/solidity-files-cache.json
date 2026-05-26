@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/Users/heathosmond/UniFolder/Year3/Sem1/IFB452/FinalProject/IFB452-Final-Project/contracts/BallotControl.sol": {
-      "lastModificationDate": 1779712926843,
-      "contentHash": "43871e737bf5dc8024f4845618575897",
+      "lastModificationDate": 1779752553916,
+      "contentHash": "f5d763242fd4aac613346aa946e89970",
       "sourceName": "contracts/BallotControl.sol",
       "solcConfig": {
         "version": "0.8.18",

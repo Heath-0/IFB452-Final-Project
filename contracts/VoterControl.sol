@@ -45,7 +45,7 @@ contract VoterControl {
         return voterAddresses;
     }
 
-    // Returns the status of a specific address
+    // Returns the status of a specific address 
     function getVoterStatus(address _voter) external view returns (VoterStatus) {
         return voterStatus[_voter];
     }
@@ -69,6 +69,7 @@ contract VoterControl {
         for (uint256 i = 0; i < issuerAddresses.length; i++) {
             if (issuerAddresses[i] == _issuer) {
                 issuerAddresses[i] = issuerAddresses[issuerAddresses.length - 1];
+                // solidity only pops from the last element
                 issuerAddresses.pop();
                 break;
             }

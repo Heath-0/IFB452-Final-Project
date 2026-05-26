@@ -27,6 +27,7 @@ contract BallotControl {
 
     // Used to assign a ballot an ID
     uint64 public ballotCount;
+
     // List of ballot ids
     uint64[] private ballotIDs;
 
@@ -35,6 +36,7 @@ contract BallotControl {
     mapping(uint64 => mapping(address => bool)) private hasVotedOnBallot;
     mapping(uint64 => mapping(address => uint8)) private voterChoice;  
 
+    // Modifier to only allow issuer addresses to call certain functions
     modifier onlyIssuer() {
         require(voterControl.issuers(msg.sender), "Only an issuer can call this function");
         _;
@@ -56,6 +58,7 @@ contract BallotControl {
     event BallotDeactivated(uint64 indexed ballotID);
     event VoteCast(uint64 indexed ballotID, address indexed voter, uint64 optionIndex);
 
+    // Function to create ballot, storage keyword is used to store the info immutably on-chain
     function createBallot(
         string memory _name,
         string[] memory _options,
@@ -71,12 +74,13 @@ contract BallotControl {
 
         // Storage is used to store info on chain
         Ballot storage b = ballots[ballotID];
+
         b.ID = ballotID;
         b.name = _name;
         b.options = _options;
         b.openTime = _openTime;
         b.closeTime = _closeTime;
-        b.active = true;
+        b.active = true; // Used for ballot deactivation
         ballotIDs.push(ballotID);
 
         emit BallotCreated(ballotID, _name);
@@ -131,6 +135,7 @@ contract BallotControl {
     }
 
     function getCount(uint64 _ballotID) external view realBallot(_ballotID) returns (string[] memory, uint32[] memory) {
+        require(!ballotStatus(_ballotID), "Ballot must be closed to view vote counts");
 
         uint256 noOfOptions = ballots[_ballotID].options.length;
 
@@ -145,9 +150,9 @@ contract BallotControl {
         return (namesOfOptions, countOfOptions);
     }
 
-        // Returns what each voter chose for a given ballot, only callable after ballot has closed
+    // Returns what each voter chose for a given ballot, only callable after ballot has closed
     function getVoterChoices(uint64 _ballotID) public view realBallot(_ballotID) returns (address[] memory, uint8[] memory) {
-        // To stop voting being biased you can only see what the individual vots are after ballot is closed
+        // To stop voting being biased you can only see what the votes are after ballot is closed
         require(!ballotStatus(_ballotID), "Ballot must be closed to view voter choices");
         
         // Calls from other contract VoterControl

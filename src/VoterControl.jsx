@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ethers } from "ethers";
 
-const contractAddress = "0xE2fB0ec9442f3E83A4957ea64281B01E3528f998";
+const contractAddress = "0xACc65817919038659Ef2ADCdcFC9370e862d041f";
 
 // Functions in VoterControl.sol
 const abi = [
@@ -31,16 +31,19 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
   const [contract, setContract] = useState(null);
   const [issuers, setIssuers] = useState([]);
   const [voters, setVoters] = useState([]);
+
   const [statusAddress, setStatusAddress] = useState("");
   const [status, setStatus] = useState("");
   const [voterAddress, setVoterAddress] = useState("");
   const [issuerAddress, setIssuerAddress] = useState("");
   const [isIssuer, setIsIssuer] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   // loads issuer addresses and eligible voter addresses
-  async function loadData() {
+  // Needed to use useCallBack as loadData was being rendered too many times
+  const loadData = useCallback(async () => {
     if (!contract) {
       return;
     }
@@ -52,9 +55,9 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
     } catch (err) {
       setError(parseError(err));
     }
-  }
+  }, [contract]);
 
-  // Get voter status in contract, returns enum of "Unregistered", "Eligible", "Blacklisted"
+  // Get voter status in contract, returns value contained in enum of either "Unregistered", "Eligible", "Blacklisted"
   async function checkStatus() {
     if (!contract || !statusAddress) return;
     try {
@@ -71,7 +74,6 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
   }
 
   // Adds voter to mapping 
-  // Need to change so issuers cant be added
   async function addVoter() {
     try {
       setError(""); setSuccess("");
@@ -119,10 +121,13 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
 
   async function removeIssuer() {
     try {
-      setError(""); setSuccess("");
-      if (!ethers.isAddress(issuerAddress)) return setError("Enter a valid address");
+      setError(""); 
+      setSuccess("");
+      if (!ethers.isAddress(issuerAddress)) {
+        return setError("Enter a valid address");
+      }
       const tx = await contract.removeIssuer(issuerAddress, { gasLimit: 200000 });
-      //Wait for tx confirmation
+      //Wait for transaction confirmation
       await tx.wait();
       setSuccess("Issuer removed successfully");
       setIssuerAddress("");
@@ -135,8 +140,11 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
   // Unblacklists a blacklisted address
   async function unblacklistVoter() {
     try {
-      setError(""); setSuccess("");
-      if (!ethers.isAddress(voterAddress)) return setError("Enter a valid address");
+      setError(""); 
+      setSuccess("");
+      if (!ethers.isAddress(voterAddress)) {
+        return setError("Enter a valid address");
+      }
       const tx = await contract.unblacklistVoter(voterAddress, { gasLimit: 200000 });
       await tx.wait();
       setSuccess("Voter unblacklisted");
@@ -172,11 +180,14 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
   }
 
   useEffect(() => {
-    if (!signer) return;
+    if (!signer) {
+      return;
+    }
+    
+    // ethers.js contract instance 
     const c = new ethers.Contract(contractAddress, abi, signer);
     setContract(c);
-
-    // Check if the connected account is an issuer
+  
     async function checkIsIssuer() {
       const address = await signer.getAddress();
       const result = await c.issuers(address);
@@ -184,12 +195,12 @@ export default function VoterApp({ signer, onIssuerStatusChange }) {
       onIssuerStatusChange(result);
     }
     checkIsIssuer();
-  }, [signer]);
+  }, [signer, onIssuerStatusChange]);
 
-  // Loads once contract is ready
+  // Loads only once contract is ready
   useEffect(() => {
     loadData();
-  }, [contract]);
+  }, [contract, loadData]);
 
   return (
     <div style={{ padding: 20 }}>

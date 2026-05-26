@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { ethers } from "ethers";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import VoterApp from "./VoterControl";
@@ -43,6 +43,10 @@ function App() {
     setSigner(null);
   }
 
+  const handleIssuerStatusChange = useCallback((status) => {
+    setIsIssuer(status);
+  }, []);
+
   return (
     <BrowserRouter>
       <h1 style={{ textAlign: "center" }}>VoteChain</h1>
@@ -64,7 +68,7 @@ function App() {
           </div>
           {/*Signer, account and isIssuer passed here*/}
           <Routes>
-            <Route path="/" element={<VoterApp signer={signer} account={account} onIssuerStatusChange={setIsIssuer}/>} />
+            <Route path="/" element={<VoterApp signer={signer} account={account} onIssuerStatusChange={handleIssuerStatusChange}/>} />
             <Route path="/ballots" element={<BallotApp signer={signer} account={account} isIssuer={isIssuer}/>} />
           </Routes>
         </>

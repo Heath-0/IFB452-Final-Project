@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { ethers } from "ethers";
 
-const ballotContractAddress = "0xe605bED86aE182Be6DbaF235F983Fd88237Bf02a";
+const ballotContractAddress = "0x4E01572c70D7b3AEFE2ce39368A3bD345edf569a";
 
-const voterContractAddress = "0xE2fB0ec9442f3E83A4957ea64281B01E3528f998";
+const voterContractAddress = "0xACc65817919038659Ef2ADCdcFC9370e862d041f";
 
 // Only needed functions from the voter control contract
 const voterControlABI = [
@@ -16,14 +16,14 @@ const abi = [
   "function getBallotIds() view returns (uint64[])",
   "function getBallotInfo(uint64 _ballotID) view returns (string name, string[] options, uint256 openTime, uint256 closeTime, bool active)",
   "function ballotStatus(uint64 _ballotID) view returns (bool)",
-  "function getCount(uint64 _ballotID) view returns (string[], uint256[])",
+  "function getCount(uint64 _ballotID) view returns (string[], uint32[])",
 
   "function hasVotedOnBallot(uint64, address) view returns (bool)",
   "function ballotCount() view returns (uint64)",
   "function createBallot(string _name, string[] _options, uint64 _openTime, uint64 _closeTime)",
   "function deactivateBallot(uint64 _ballotID)",
   "function castVote(uint64 _ballotID, uint64 _optionIndex)",
-  "function getVoterChoices(uint64 _ballotID) view returns (address[], uint256[])",
+  "function getVoterChoices(uint64 _ballotID) view returns (address[], uint8[])",
 
   "event BallotCreated(uint64 indexed ballotID, string name)",
   "event BallotDeactivated(uint64 indexed ballotID)",
@@ -60,7 +60,7 @@ export default function BallotApp({ signer }) {
 
   // Ballots are fetched all at the same time with promise.all
   // Saves time instead of sequentially loading them
-  async function loadBallots() {
+  const loadBallots = useCallback(async () => {
     if (!contract) {
       return;
     }
@@ -85,7 +85,7 @@ export default function BallotApp({ signer }) {
     } catch (err) {
       setError(parseError(err));
     }
-  }
+  }, [contract]);
 
   // Creates new ballot, only callable by an issuer address
   async function createBallot() {
@@ -256,7 +256,7 @@ export default function BallotApp({ signer }) {
 
   useEffect(() => {
     loadBallots();
-  }, [contract]);
+  }, [contract, loadBallots]);
 
 
   // Create our own clock incrementing based on ganaches timestamp
@@ -406,6 +406,7 @@ export default function BallotApp({ signer }) {
 
       {isIssuer && (
         <>
+          <hr />
           <h2>Issuers Only Below</h2>
           <h3>Create Ballot</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 400 }}>

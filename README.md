@@ -6,8 +6,8 @@
 
 # Contribution Split
 
-> Heath Osmond 50%
-> Luke Dorge 50%
+- Heath Osmond 50%
+- Luke Dorge 50%
 
 ---
 

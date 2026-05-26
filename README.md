@@ -61,13 +61,13 @@ This will generate **2 contract addresses**. Paste them into the following files
 
 **`./src/BallotControl.jsx`**
 ```js
-const ballotContractAddress = "0x4E01572c70D7b3AEFE2ce39368A3bD345edf569a";
-const voterContractAddress  = "0xACc65817919038659Ef2ADCdcFC9370e862d041f";
+const ballotContractAddress = "GENERATED_ADDRESS_HERE";
+const voterContractAddress  = "GENERATED_ADDRESS_HERE";
 ```
 
 **`./src/VoterControl.jsx`**
 ```js
-const contractAddress = "0xACc65817919038659Ef2ADCdcFC9370e862d041f";
+const contractAddress = "GENERATED_ADDRESS_HERE";
 ```
 
 ### 6. Start the app

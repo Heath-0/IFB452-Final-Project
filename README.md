@@ -4,6 +4,13 @@
 
 ---
 
+# Contribution Split
+
+> Heath Osmond 50%
+> Luke Dorge 50%
+
+---
+
 ## Prerequisites
 
 Before getting started, make sure you have the following installed and ready:

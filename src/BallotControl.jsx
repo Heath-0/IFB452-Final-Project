@@ -90,7 +90,8 @@ export default function BallotApp({ signer }) {
   // Creates new ballot, only callable by an issuer address
   async function createBallot() {
     try {
-      setError(""); setSuccess("");
+      setError(""); 
+      setSuccess("");
       if (!contract || !ballotName || !ballotOptions || !openTime || !closeTime) {
         return setError("Please fill in all fields");
       }
@@ -152,7 +153,8 @@ export default function BallotApp({ signer }) {
   // Deactivates a ballot, only done by an issuer
   async function deactivateBallot() {
     try {
-      setError(""); setSuccess("");
+      setError(""); 
+      setSuccess("");
       if (!contract || !deactivateBallotId) {
         return setError("Please enter a ballot ID");
       }
@@ -197,6 +199,7 @@ export default function BallotApp({ signer }) {
   // A dummy function is called in VoterControl.sol so Ganache automines it and advances the time
   async function getBlockTime() {
     try {
+      // Voter control contract instance as the func is in votercontrol
       const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
       const tx = await vc.getBlockTime();
       await tx.wait();
@@ -242,6 +245,7 @@ export default function BallotApp({ signer }) {
     if (!signer) {
       return;
     }
+    // Create instance of both contracts
     const c = new ethers.Contract(ballotContractAddress, abi, signer);
     const vc = new ethers.Contract(voterContractAddress, voterControlABI, signer);
     setContract(c);
